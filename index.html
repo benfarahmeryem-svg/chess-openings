@@ -4,8 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>ChessOpener — Meryem Benfarah</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="style.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css?v=5"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js" defer></script>
 </head>
 <body>
@@ -13,7 +13,7 @@
 <!-- ═══ MOBILE TOP BAR ═══ -->
 <header class="topbar">
   <div class="topbar-logo">
-    <span class="logo-i">♟</span>
+    <img class="logo-i" src="pieces/wN.webp" alt="">
     <span class="logo-name">ChessOpener</span>
   </div>
   <button class="hamburger" id="hamburger" aria-label="Open menu">
@@ -25,7 +25,7 @@
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <div class="logo">
-      <span class="logo-i">♟</span>
+      <img class="logo-i" src="pieces/wN.webp" alt="">
       <span class="logo-t">
         <span class="l1">Chess</span>
         <span class="l2">Opener</span>
@@ -35,17 +35,18 @@
   </div>
 
   <ul class="nav-links">
-    <li><button class="nb active" data-view="explorer">🗂 Explorer</button></li>
-    <li><button class="nb" data-view="practice">♟ Practice</button></li>
-    <li><button class="nb" data-view="quiz">🃏 Quiz</button></li>
-    <li><button class="nb" data-view="notation">📐 Notation Guide</button></li>
-    <li><button class="nb" data-view="progress">📊 Progress</button></li>
-    <li><button class="nb" data-view="sqllab">🗄 SQL Lab</button></li>
-    <li><button class="nb" data-view="monitor">🖥 DB Monitor</button></li>
+    <li><button class="nb active" data-view="explorer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>Explorer</button></li>
+    <li><button class="nb" data-view="practice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M9 10.5h6M10.5 10.5c0 4-1 5.5-2.5 7h8c-1.5-1.5-2.5-3-2.5-7M6.5 21h11"/></svg>Practice</button></li>
+    <li><button class="nb" data-view="quiz"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.8v.1"/></svg>Quiz</button></li>
+    <li><button class="nb" data-view="notation"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Notation Guide</button></li>
+    <li><button class="nb" data-view="progress"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V6M17 16V9"/></svg>Progress</button></li>
+    <li><button class="nb" data-view="sqllab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg>SQL Lab</button></li>
+    <li><button class="nb" data-view="monitor"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>DB Monitor</button></li>
   </ul>
 
   <div class="nav-foot">
     <span>v4.0 · Meryem Benfarah</span>
+    <a href="pieces/CREDITS.md">Chess piece credits</a>
   </div>
 </nav>
 
@@ -65,7 +66,7 @@
       <div class="op-list" id="op-list"></div>
       <div class="op-detail" id="op-detail">
         <div class="op-ph">
-          <span>♟</span>
+          <img src="pieces/bN.webp" alt="">
           <p>Select an opening to explore</p>
         </div>
       </div>
@@ -79,27 +80,27 @@
       <p>Learn each opening from its own side of the board, then play it from memory</p>
     </div>
     <div class="prac-layout">
-      <div class="prac-side">
-        <label class="field-label">Choose Opening</label>
+      <div class="prac-setup">
+        <label class="field-label" for="prac-sel">Opening</label>
         <select id="prac-sel" class="field-sel"></select>
         <div class="prac-modes" id="prac-modes" role="group" aria-label="Practice mode">
           <button type="button" class="active" data-mode="learn" aria-pressed="true">Learn</button>
           <button type="button" data-mode="recall" aria-pressed="false">Recall</button>
         </div>
         <p class="prac-note">Learn shows you each move. Recall asks you to play from memory and counts towards your progress.</p>
-        <div class="mv-box">
-          <p class="mv-box-title">Move History</p>
-          <ol id="mv-hist" class="mv-list"></ol>
-        </div>
       </div>
-      <div class="board-col">
-        <div id="prac-board-wrap"></div>
+      <div id="prac-board-wrap" class="prac-board"></div>
+      <div class="prac-play">
         <div id="prac-st" class="status-bar" role="status">Select an opening and make your first move</div>
         <div class="prac-actions">
-          <button id="prac-hint-btn" class="btn btn-outline">💡 Hint</button>
-          <button id="prac-rst" class="btn btn-outline">↺ Restart</button>
+          <button id="prac-hint-btn" class="btn btn-hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.7 10.7c.5.5.7 1 .7 1.8h6c0-.8.2-1.3.7-1.8A6 6 0 0 0 12 3z"/></svg>Hint</button>
+          <button id="prac-rst" class="btn btn-outline"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg>Restart</button>
           <button id="prac-drill" class="btn btn-primary hidden">Review missed</button>
         </div>
+      </div>
+      <div class="mv-box">
+        <p class="mv-box-title">Moves</p>
+        <ol id="mv-hist" class="mv-list"></ol>
       </div>
     </div>
   </section>
@@ -114,7 +115,7 @@
       <div class="quiz-scores">
         <div class="score-card"><span id="q-score">0</span><small>correct</small></div>
         <div class="score-card"><span id="q-total">0</span><small>attempted</small></div>
-        <div class="score-card"><span id="q-streak">0</span><small>streak 🔥</small></div>
+        <div class="score-card"><span id="q-streak">0</span><small>streak</small></div>
       </div>
       <div class="quiz-card">
         <div id="quiz-board-wrap"></div>
@@ -125,7 +126,7 @@
         </div>
       </div>
       <div class="quiz-ctrl">
-        <button id="q-start" class="btn btn-primary">▶ Start Quiz</button>
+        <button id="q-start" class="btn btn-primary">Start Quiz</button>
         <button id="q-next" class="btn btn-outline hidden">Next →</button>
       </div>
     </div>
@@ -155,7 +156,7 @@
     </div>
     <div class="stats-row" id="stats-row"></div>
     <div class="prog-grid" id="prog-grid"></div>
-    <button id="rst-prog" class="btn btn-danger" style="margin-top:16px">🗑 Reset All Progress</button>
+    <button id="rst-prog" class="btn btn-danger" style="margin-top:16px">Reset All Progress</button>
   </section>
 
   <!-- SQL LAB -->
@@ -168,7 +169,7 @@
       <div class="sql-sidebar">
         <div class="sql-challenges" id="sql-chs"></div>
         <div class="schema-box" id="schema-box">
-          <h4>📋 Schema</h4>
+          <h4>Schema</h4>
           <p class="dim-text">Loading database…</p>
         </div>
       </div>
@@ -182,8 +183,8 @@
             <span class="dim-text small-text">SQL Editor · Ctrl+Enter to run · Tab to indent</span>
             <div class="editor-actions">
               <button class="btn btn-sm btn-outline" id="sql-clear">Clear</button>
-              <button class="btn btn-sm btn-outline" id="sql-hint">💡 Hint</button>
-              <button class="btn btn-sm btn-primary" id="sql-run">▶ Run</button>
+              <button class="btn btn-sm btn-outline" id="sql-hint">Hint</button>
+              <button class="btn btn-sm btn-primary" id="sql-run">Run</button>
             </div>
           </div>
           <textarea id="sql-ed" class="sql-editor" spellcheck="false"
@@ -212,28 +213,29 @@
       </div>
       <div class="refresh-row">
         <span id="mon-last" class="dim-text small-text">Never refreshed</span>
-        <button id="mon-ref" class="btn btn-sm btn-outline">↻ Refresh</button>
+        <button id="mon-ref" class="btn btn-sm btn-outline">Refresh</button>
       </div>
     </div>
     <div id="mon-body" class="monitor-grid">
       <div class="card" style="grid-column:1/-1;text-align:center;padding:40px">
-        ⏳ Open SQL Lab first to initialize the database, then come back here.
+        Open SQL Lab first to initialize the database, then come back here.
       </div>
     </div>
   </section>
 
 </main>
 
-<!-- Scripts in dependency order -->
-<script src="data.js"></script>
-<script src="board.js"></script>
-<script src="explorer.js"></script>
-<script src="practice.js"></script>
-<script src="quiz.js"></script>
-<script src="notation.js"></script>
-<script src="progress.js"></script>
-<script src="sqllab.js"></script>
-<script src="monitor.js"></script>
-<script src="app.js"></script>
+<!-- Scripts in dependency order. Raise ?v= here and on style.css when you publish changes,
+     so browsers do not mix saved old files with new ones. -->
+<script src="data.js?v=5"></script>
+<script src="board.js?v=5"></script>
+<script src="explorer.js?v=5"></script>
+<script src="practice.js?v=5"></script>
+<script src="quiz.js?v=5"></script>
+<script src="notation.js?v=5"></script>
+<script src="progress.js?v=5"></script>
+<script src="sqllab.js?v=5"></script>
+<script src="monitor.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

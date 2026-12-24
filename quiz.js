@@ -73,7 +73,7 @@ function initQuiz() {
     fb.classList.remove('hidden', 'ok', 'bad');
     fb.classList.add(isCorrect ? 'ok' : 'bad');
     fb.textContent = isCorrect
-      ? `✓ Correct!${streak > 1 ? ` 🔥 ${streak} in a row` : ''}`
+      ? `✓ Correct!${streak > 1 ? ` ${streak} in a row` : ''}`
       : `✗ The correct move was ${correct}.`;
 
     board.applyNotation(correct, currentQ.mi % 2 === 0 ? 'white' : 'black');

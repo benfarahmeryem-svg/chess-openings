@@ -36,7 +36,7 @@ function initExplorer() {
       <div class="d-name">${op.name}</div>
 
       <div class="d-video">
-        <div class="d-video-hdr">▶ Demo Video</div>
+        <div class="d-video-hdr">Demo Video</div>
         <a class="d-video-thumb"
            href="https://www.youtube.com/watch?v=${op.yt}"
            target="_blank" rel="noopener"
@@ -54,7 +54,7 @@ function initExplorer() {
       <p class="d-desc">${op.desc}</p>
 
       <div class="fetch-row">
-        <button class="btn btn-sm btn-outline" id="fetch-btn">📡 Live Stats from Lichess</button>
+        <button class="btn btn-sm btn-outline" id="fetch-btn">Live Stats from Lichess</button>
         <span class="fetch-status" id="fetch-status">Click to load real game data</span>
       </div>
       <div id="lichess-stats"></div>
@@ -63,7 +63,7 @@ function initExplorer() {
       ${alts}
 
       <button class="btn btn-primary" style="margin-top:16px" data-id="${op.id}">
-        ♟ Practice This Opening
+        Practice This Opening
       </button>
     `;
 
@@ -114,11 +114,11 @@ function initExplorer() {
 
       box.innerHTML = `
         <div class="d-section">
-          <h4>📊 Lichess Stats (Rapid/Classical · 2000+ rated)</h4>
+          <h4>Lichess Stats (Rapid/Classical · 2000+ rated)</h4>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-            <span class="mv-badge" style="color:#d4f7a0">⬜ White ${wp}%</span>
-            <span class="mv-badge" style="color:#9ab89a">½ Draws ${dp}%</span>
-            <span class="mv-badge" style="color:#6b8f6b">⬛ Black ${bp}%</span>
+            <span class="mv-badge" style="color:var(--txt)">White ${wp}%</span>
+            <span class="mv-badge" style="color:var(--dim)">½ Draws ${dp}%</span>
+            <span class="mv-badge" style="color:var(--dim)">Black ${bp}%</span>
             <span class="mv-badge">${total.toLocaleString()} games</span>
           </div>
           <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:10px">

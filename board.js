@@ -3,12 +3,8 @@
    ChessOpener · Meryem Benfarah
 ═══════════════════════════════════════ */
 
-// Both sides use the solid symbols; CSS colours them.
-// \uFE0E stops phones from drawing the pawn as an emoji.
-const GLYPHS = {
-  K:'♚\uFE0E', Q:'♛\uFE0E', R:'♜\uFE0E', B:'♝\uFE0E', N:'♞\uFE0E', P:'♟\uFE0E'
-};
-const WHITE_PIECES = new Set(['wK','wQ','wR','wB','wN','wP']);
+// Piece images live in pieces/, named by colour and letter: wK.webp, bN.webp…
+const PIECE_NAMES = { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn' };
 
 const INIT_BOARD = [
   ['bR','bN','bB','bQ','bK','bB','bN','bR'],
@@ -25,7 +21,7 @@ const RANKS = '87654321';
 /**
  * Creates a chessboard with coordinate labels inside a container div.
  * @param {string} containerId - ID of the wrapper element
- * @param {boolean} small - use smaller squares
+ * @param {boolean} small - use smaller squares (sizes are set in style.css)
  * @returns {string} - ID of the created board element
  */
 function makeBoard(containerId, small = false) {
@@ -36,20 +32,7 @@ function makeBoard(containerId, small = false) {
   const boardId = 'board-' + containerId;
 
   const outer = document.createElement('div');
-  outer.className = 'board-wrap';
-  // Ensure coordinate labels and board squares share the same sizing.
-  outer.style.setProperty('--sq', small ? '34px' : '52px');
-
-  // File labels (top)
-  const filesTop = document.createElement('div');
-  filesTop.className = 'files-row';
-  filesTop.style.paddingLeft = '22px';
-  FILES.split('').forEach(f => {
-    const s = document.createElement('span');
-    s.textContent = f;
-    filesTop.appendChild(s);
-  });
-  outer.appendChild(filesTop);
+  outer.className = 'board-wrap' + (small ? ' sm' : '');
 
   // Middle row: rank labels + board
   const mid = document.createElement('div');
@@ -65,11 +48,21 @@ function makeBoard(containerId, small = false) {
   mid.appendChild(ranksCol);
 
   const boardEl = document.createElement('div');
-  boardEl.className = 'board' + (small ? ' sm' : '');
+  boardEl.className = 'board';
   boardEl.id = boardId;
   mid.appendChild(boardEl);
 
   outer.appendChild(mid);
+
+  // File labels (bottom)
+  const filesRow = document.createElement('div');
+  filesRow.className = 'files-row';
+  FILES.split('').forEach(f => {
+    const s = document.createElement('span');
+    s.textContent = f;
+    filesRow.appendChild(s);
+  });
+  outer.appendChild(filesRow);
   wrap.appendChild(outer);
 
   return boardId;
@@ -136,10 +129,13 @@ class ChessBoard {
 
         const piece = this.board[r][c];
         if (piece) {
-          const span = document.createElement('span');
-          span.className = 'pc ' + (WHITE_PIECES.has(piece) ? 'white' : 'black');
-          span.textContent = GLYPHS[piece[1]];
-          sq.appendChild(span);
+          const img = document.createElement('img');
+          img.className = 'pc';
+          img.src = `pieces/${piece}.webp`;
+          img.alt = `${piece[0] === 'w' ? 'White' : 'Black'} ${PIECE_NAMES[piece[1]]}`;
+          img.draggable = false;
+          img.decoding = 'sync';   // squares are rebuilt on every move; avoids a flicker
+          sq.appendChild(img);
         }
 
         sq.addEventListener('click', () => this._click(r, c));

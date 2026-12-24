@@ -38,7 +38,8 @@ Browse 8 major chess openings with:
 ### ♟ Practice Mode
 - Play each opening from its own side: the board flips for Black openings and the app plays the other side
 - **Learn** marks each move on the board; **Recall** asks you to play the line from memory
-- Two-step hints: first the piece to move, then where it goes
+- Hints: Learn spells out the marked move; Recall shows the piece first, then where it goes
+- Realistic wooden Staunton pieces
 - At the end of a Recall run, review just the moves you missed until you find them unaided
 - Only Recall counts towards progress, once per move; a hint or a wrong try counts as a miss
 - Move history panel in standard algebraic notation, with missed moves marked
@@ -56,7 +57,7 @@ A complete lesson in algebraic chess notation — built because I noticed many b
 
 ### 📊 Progress Dashboard
 - Per-opening accuracy tracking stored in `localStorage`
-- Visual progress bars with mastery detection (⭐ at ≥80% accuracy over 5+ attempts)
+- Visual progress bars with mastery detection ("Mastered" at ≥80% accuracy over 5+ attempts)
 - Overall stats: total moves played, accuracy %, openings mastered
 
 ### 🗄 SQL Lab
@@ -176,7 +177,7 @@ The opening appears automatically in Explorer, Practice, Quiz, Progress, SQL Lab
 |---|---|
 | HTML5 + CSS3 + Vanilla JS | Everything — structure, styling, logic |
 | [sql.js](https://sql-js.github.io/sql.js/) v1.10.2 (WebAssembly) | SQLite database running in the browser |
-| [Google Fonts](https://fonts.google.com) — Cinzel + Inter | Typography |
+| [Google Fonts](https://fonts.google.com) — Inter | Typography |
 | [Lichess Opening Explorer API](https://lichess.org/api#tag/Opening-Explorer) | Live opening statistics |
 | YouTube Thumbnail API | Video preview images |
 | `localStorage` | Persisting practice progress |
@@ -212,6 +213,8 @@ This project reflects what I genuinely find interesting: building real tools tha
 ## 📄 License
 
 MIT License — free to use, fork, and build on.
+
+The chess piece images are the exception: they are licensed CC BY 4.0. See [pieces/CREDITS.md](pieces/CREDITS.md).
 
 ---
 

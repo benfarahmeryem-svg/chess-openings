@@ -21,6 +21,7 @@ function initPractice() {
   let timer = null;
   let tries = 0;            // wrong attempts at the current move
   let hintLevel = 0;        // 0 none, 1 piece shown, 2 move shown
+  let hintQueued = false;   // Hint was pressed before it was your turn
   let missed = new Set();   // move indexes not found unaided in this run
   let drill = null;         // queue of missed move indexes, or null in a full run
 
@@ -65,6 +66,7 @@ function initPractice() {
   function start() {
     clearTimer();
     drill = null;
+    hintQueued = false;
     missed = new Set();
     board.setFlipped(mySide() === 'black');
     drillBtn.classList.add('hidden');
@@ -81,7 +83,6 @@ function initPractice() {
     if (moveIndex >= current.fm.length) return finish();
     if (isMine(moveIndex)) return promptMove();
 
-    hintBtn.disabled = true;
     setStatus(`${sideToMove(moveIndex) === 'white' ? 'White' : 'Black'} is replying…`);
     timer = setTimeout(() => {
       board.applyNotation(current.fm[moveIndex], sideToMove(moveIndex));
@@ -93,16 +94,17 @@ function initPractice() {
 
   function promptMove() {
     myTurn = true;
-    const showMove = mode === 'learn' && !drill;
-    hintBtn.disabled = showMove;
-    if (showMove) {
+    hintBtn.disabled = false;
+    if (mode === 'learn' && !drill) {
       showHint(2);
       setStatus(`Play <strong>${label(moveIndex)}</strong>`);
+      if (hintQueued) giveHint();
       return;
     }
     const reply = moveIndex > 0 ? `After <strong>${label(moveIndex - 1)}</strong>, what` : 'What';
     const left  = drill ? ` <span class="dim-text">(${drill.length} to review)</span>` : '';
     setStatus(`${reply} do you play as ${current.color}?${left}`);
+    if (hintQueued) giveHint();
   }
 
   /** Level 1 marks the piece to move; level 2 also marks its destination. */
@@ -110,6 +112,28 @@ function initPractice() {
     const [fr, fc, tr, tc] = board.findMove(current.fm[moveIndex], sideToMove(moveIndex));
     hintLevel = level;
     board.setHint(level === 1 ? [[fr, fc]] : [[fr, fc], [tr, tc]]);
+  }
+
+  /** The next move in words, such as "knight from g1 to f3". */
+  function describeMove() {
+    const [fr, fc, tr, tc] = board.findMove(current.fm[moveIndex], sideToMove(moveIndex));
+    const piece = PIECE_NAMES[board.board[fr][fc][1]];
+    const castles = current.fm[moveIndex].startsWith('O-O') ? ', and the rook follows' : '';
+    return `${piece} from ${FILES[fc]}${RANKS[fr]} to ${FILES[tc]}${RANKS[tr]}${castles}`;
+  }
+
+  /**
+   * Learn already marks the move, so its hint spells the move out.
+   * Recall gives the piece first, then the full move.
+   */
+  function giveHint() {
+    hintQueued = false;
+    markMissed();
+    showHint(mode === 'learn' && !drill ? 2 : Math.min(hintLevel + 1, 2));
+    setStatus(hintLevel === 1
+      ? 'Hint: move the marked piece. Press Hint again to see where it goes.'
+      : `Hint: <strong>${label(moveIndex)}</strong> is the ${describeMove()}.`, 'hinting');
+    board.el.querySelectorAll('.hint').forEach(sq => sq.classList.add('pulse'));
   }
 
   /** Record the current move as missed, once. */
@@ -138,6 +162,7 @@ function initPractice() {
     clearTimer();
     if (!drill.length) {
       drill = null;
+      hintQueued = false;
       myTurn = false;
       hintBtn.disabled = true;
       board.setHint([]);
@@ -180,7 +205,6 @@ function initPractice() {
       const done = drill.shift();
       if (!unaided) drill.push(done);   // bring it back until it's found unaided
       myTurn = false;
-      hintBtn.disabled = true;
       board.setHint([]);
       setStatus(`✓ <strong>${label(done)}</strong>`, 'ok');
       timer = setTimeout(nextDrill, REPLY_DELAY * 2);
@@ -190,12 +214,8 @@ function initPractice() {
   };
 
   hintBtn.addEventListener('click', () => {
-    if (!myTurn) return;
-    markMissed();
-    showHint(Math.min(hintLevel + 1, 2));
-    setStatus(hintLevel === 1
-      ? '💡 Move the marked piece. Press Hint again to see where.'
-      : `💡 The move is <strong>${label(moveIndex)}</strong>`);
+    if (myTurn) giveHint();
+    else hintQueued = true;   // shown as soon as the other side has replied
   });
 
   drillBtn.addEventListener('click', () => {

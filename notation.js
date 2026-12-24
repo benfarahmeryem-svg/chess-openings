@@ -57,7 +57,7 @@ function initNotation() {
 
 const NOTATION_CARDS = [
   {
-    title: '🔤 The Coordinate System',
+    title: 'The Coordinate System',
     body: `<p>The board has <strong>files</strong> (columns a–h, left to right) and <strong>ranks</strong> (rows 1–8, bottom to top from White's view). Every square has a unique address.</p>
     <div class="g-code">  a b c d e f g h
 8 · · · · · · · ·
@@ -67,7 +67,7 @@ const NOTATION_CARDS = [
     <p><strong>e4</strong> = file e, rank 4. The four center squares are e4, e5, d4, d5.</p>`
   },
   {
-    title: '♟ Piece Letters',
+    title: 'Piece Letters',
     body: `<table class="g-table">
       <tr><th>Symbol</th><th>Piece</th><th>Example</th></tr>
       <tr><td>(none)</td><td>Pawn</td><td>e4, d5, c3</td></tr>
@@ -79,7 +79,7 @@ const NOTATION_CARDS = [
     </table>`
   },
   {
-    title: '⚡ Special Symbols',
+    title: 'Special Symbols',
     body: `<table class="g-table">
       <tr><th>Symbol</th><th>Meaning</th></tr>
       <tr><td>x</td><td>Capture — Nxe5 = Knight takes on e5</td></tr>
@@ -93,7 +93,7 @@ const NOTATION_CARDS = [
     </table>`
   },
   {
-    title: '🔢 Reading a Game Score',
+    title: 'Reading a Game Score',
     body: `<p>Moves are numbered. White always goes first, Black second on the same number:</p>
     <div class="g-code">1. e4   e5
 2. Nf3  Nc6
@@ -102,7 +102,7 @@ const NOTATION_CARDS = [
     <p>If only Black's move is shown: <strong>1…Nf6</strong> — the "…" means Black to move.</p>`
   },
   {
-    title: '🎯 How to Read "d4"',
+    title: 'How to Read "d4"',
     body: `<p>No piece letter = pawn. Destination is <strong>d4</strong>:</p>
     <p>→ Find file <strong>d</strong> (4th column from left)</p>
     <p>→ Find rank <strong>4</strong> (4th row from bottom)</p>
@@ -110,7 +110,7 @@ const NOTATION_CARDS = [
     <p style="margin-top:8px">For <strong>Nf3</strong>: find file f, rank 3, move your Knight there.</p>`
   },
   {
-    title: '🔀 Disambiguation',
+    title: 'Disambiguation',
     body: `<p>When two identical pieces can both go to the same square, you specify which one with the file or rank:</p>
     <div class="g-code">Rfd1  — Rook on f-file → d1
 R1d4  — Rook on rank 1 → d4

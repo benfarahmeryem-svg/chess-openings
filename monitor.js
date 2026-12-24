@@ -19,7 +19,7 @@ function renderMonitor() {
   if (!window.sqlDB) {
     document.getElementById('mon-body').innerHTML = `
       <div class="card mon-span-full" style="text-align:center;padding:40px">
-        ⏳ Open <strong>SQL Lab</strong> first to initialize the database, then come back here.
+        Open <strong>SQL Lab</strong> first to initialize the database, then come back here.
       </div>`;
     return;
   }
@@ -92,8 +92,8 @@ function refreshMonitor() {
     <div class="mon-card">
       <h4><span class="dot"></span>Results Breakdown</h4>
       <ul class="mon-list">
-        <li>⬜ White Wins <span class="val">${whiteWins} (${wp}%)</span></li>
-        <li>⬛ Black Wins <span class="val">${blackWins} (${bp}%)</span></li>
+        <li>White Wins <span class="val">${whiteWins} (${wp}%)</span></li>
+        <li>Black Wins <span class="val">${blackWins} (${bp}%)</span></li>
         <li>½ Draws      <span class="val">${draws} (${dp}%)</span></li>
       </ul>
       <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:10px">
@@ -107,11 +107,11 @@ function refreshMonitor() {
     <div class="mon-card">
       <h4><span class="dot"></span>Top This DB</h4>
       <ul class="mon-list">
-        <li>🏆 Most played <span class="val">${topOpening[0].toString().split(' ').slice(0,2).join(' ')}</span></li>
-        <li>👑 Most wins   <span class="val">${topPlayer[0]}</span></li>
-        <li>📅 Date range  <span class="val">2019–2024</span></li>
-        <li>🗂 Tables      <span class="val">4</span></li>
-        <li>🔍 Indexes     <span class="val">3</span></li>
+        <li>Most played <span class="val">${topOpening[0].toString().split(' ').slice(0,2).join(' ')}</span></li>
+        <li>Most wins   <span class="val">${topPlayer[0]}</span></li>
+        <li>Date range  <span class="val">2019–2024</span></li>
+        <li>Tables      <span class="val">4</span></li>
+        <li>Indexes     <span class="val">3</span></li>
       </ul>
     </div>
 

@@ -28,7 +28,7 @@ function renderProgress() {
   OPENINGS.forEach(op => {
     const p   = prog[op.id] || { a: 0, c: 0 };
     const pct = p.a > 0 ? Math.round(p.c / p.a * 100) : 0;
-    const star = pct >= 80 && p.a >= 5 ? ' ⭐' : '';
+    const star = pct >= 80 && p.a >= 5 ? ' <span class="mastered">Mastered</span>' : '';
     grid.innerHTML += `
       <div class="prog-card">
         <h3>${op.name}${star}</h3>

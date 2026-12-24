@@ -109,7 +109,7 @@ async function initSQLLab() {
 
   // ── Schema ──
   function renderSchema() {
-    document.getElementById('schema-box').innerHTML = `<h4>📋 Schema</h4>` +
+    document.getElementById('schema-box').innerHTML = `<h4>Schema</h4>` +
       [
         { t: 'openings',       c: ['id PK', 'name', 'eco', 'color', 'first_moves'] },
         { t: 'players',        c: ['id PK', 'name', 'country'] },
@@ -140,7 +140,7 @@ async function initSQLLab() {
         document.getElementById('ch-hdr').innerHTML = `
           <h3>${ch.title}<span class="badge b${ch.lv[0]}" style="margin-left:8px">${ch.lv}</span></h3>
           <p>${ch.desc}</p>
-          <p class="ch-tip">🎯 Write SQL below and press Run (Ctrl+Enter).</p>`;
+          <p class="ch-tip">Write SQL below and press Run (Ctrl+Enter).</p>`;
         document.getElementById('sql-ed').value = '';
         document.getElementById('hint-card').classList.add('hidden');
         document.getElementById('res-content').innerHTML = '<div class="results-msg">Run your query to see results</div>';
@@ -180,7 +180,7 @@ async function initSQLLab() {
       document.getElementById('res-content').innerHTML = html;
       setStatus(`${values.length} row${values.length !== 1 ? 's' : ''} · ${ms}ms`, 'ok');
     } catch (e) {
-      document.getElementById('res-content').innerHTML = `<div class="results-msg bad">❌ ${e.message}</div>`;
+      document.getElementById('res-content').innerHTML = `<div class="results-msg bad">${e.message}</div>`;
       setStatus('Error', 'bad');
     }
   }
@@ -214,7 +214,7 @@ async function initSQLLab() {
     }
     hc.classList.remove('hidden');
     hc.innerHTML = `
-      <h5>💡 Hint — ${activeChallenge.title}</h5>
+      <h5>Hint — ${activeChallenge.title}</h5>
       ${activeChallenge.hint}<br><br>
       <button class="btn btn-sm btn-outline" id="show-sol">Show Full Solution</button>`;
     document.getElementById('show-sol').addEventListener('click', () => {
@@ -231,7 +231,7 @@ async function initSQLLab() {
     setStatus('60 games · 10 players · Ready', 'info');
   } catch (e) {
     document.getElementById('schema-box').innerHTML =
-      `<h4>📋 Schema</h4><p style="color:var(--er);font-size:11px">⚠ ${e.message}</p>`;
+      `<h4>Schema</h4><p style="color:var(--er);font-size:11px">⚠ ${e.message}</p>`;
     console.error('SQL Lab init error:', e);
   }
 }
