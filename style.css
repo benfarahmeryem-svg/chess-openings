@@ -21,8 +21,8 @@
   --body:  #b9c2bb;
   --dim:   #95a099;
   --dim2:  #6d7871;
-  --sq-l:  #e9e2cc;
-  --sq-d:  #6f8f6a;
+  --sq-l:  #cdbf9b;
+  --sq-d:  #5b7d5c;
   --ok:    #6cc08b;
   --er:    #e5737f;
   --warn:  #d9a441;
@@ -247,9 +247,9 @@ body {
 }
 .sq.l { background: var(--sq-l); }
 .sq.d { background: var(--sq-d); }
-.sq.lm.l { background: #ddd08c; }
-.sq.lm.d { background: #a3a558; }
-.sq.sel.l, .sq.sel.d { background: #c9b455; }
+.sq.lm.l { background: #d2bf62; }
+.sq.lm.d { background: #989b4c; }
+.sq.sel.l, .sq.sel.d { background: #c4a43c; }
 /* Squares the selected piece can reach: a dot, or a ring when it would capture */
 .sq.hl::after {
   content: '';

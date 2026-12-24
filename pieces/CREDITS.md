@@ -8,4 +8,5 @@ The model is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/
 and so are these images.
 
 Changes made: the marble, glass and metal materials were replaced with light and dark wood,
-and the pieces were made shorter and wider so they read well on small squares.
+and the pieces were made shorter and wider so they read well on small squares. The light pieces also have
+a thin dark outline.
