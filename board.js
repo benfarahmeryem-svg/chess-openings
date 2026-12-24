@@ -3,9 +3,10 @@
    ChessOpener · Meryem Benfarah
 ═══════════════════════════════════════ */
 
+// Both sides use the solid symbols; CSS colours them.
+// \uFE0E stops phones from drawing the pawn as an emoji.
 const GLYPHS = {
-  wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙',
-  bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟'
+  K:'♚\uFE0E', Q:'♛\uFE0E', R:'♜\uFE0E', B:'♝\uFE0E', N:'♞\uFE0E', P:'♟\uFE0E'
 };
 const WHITE_PIECES = new Set(['wK','wQ','wR','wB','wN','wP']);
 
@@ -81,6 +82,9 @@ class ChessBoard {
     this.selected = null;
     this.lastMove = null;
     this.highlights = [];
+    this.hints = [];
+    this.flipped = false;
+    this.canMove = null;   // optional (piece) => boolean, limits what can be picked up
     this.onMove = null;
     this._render();
   }
@@ -90,14 +94,35 @@ class ChessBoard {
     this.selected = null;
     this.lastMove = null;
     this.highlights = [];
+    this.hints = [];
+    this._render();
+  }
+
+  /** Show the board from Black's side when flipped is true. */
+  setFlipped(flipped) {
+    this.flipped = flipped;
+    const wrap = this.el && this.el.closest('.board-wrap');
+    if (wrap) {
+      const order = str => (flipped ? [...str].reverse() : [...str]);
+      wrap.querySelectorAll('.files-row span').forEach((s, i) => { s.textContent = order(FILES)[i]; });
+      wrap.querySelectorAll('.ranks-col span').forEach((s, i) => { s.textContent = order(RANKS)[i]; });
+    }
+    this._render();
+  }
+
+  /** Mark squares, given as [row, col] pairs. */
+  setHint(squares) {
+    this.hints = squares;
     this._render();
   }
 
   _render() {
     if (!this.el) return;
     this.el.innerHTML = '';
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
+    for (let i = 0; i < 8; i++) {
+      for (let j = 0; j < 8; j++) {
+        const r = this.flipped ? 7 - i : i;
+        const c = this.flipped ? 7 - j : j;
         const sq = document.createElement('div');
         sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'l' : 'd');
 
@@ -107,12 +132,13 @@ class ChessBoard {
         }
         if (this.selected && this.selected[0] === r && this.selected[1] === c) sq.classList.add('sel');
         if (this.highlights.some(([x, y]) => x === r && y === c)) sq.classList.add('hl');
+        if (this.hints.some(([x, y]) => x === r && y === c)) sq.classList.add('hint');
 
         const piece = this.board[r][c];
         if (piece) {
           const span = document.createElement('span');
           span.className = 'pc ' + (WHITE_PIECES.has(piece) ? 'white' : 'black');
-          span.textContent = GLYPHS[piece];
+          span.textContent = GLYPHS[piece[1]];
           sq.appendChild(span);
         }
 
@@ -137,7 +163,8 @@ class ChessBoard {
       this.selected = null;
       this.highlights = [];
     }
-    if (this.board[r][c]) {
+    const piece = this.board[r][c];
+    if (piece && (!this.canMove || this.canMove(piece))) {
       this.selected = [r, c];
       this.highlights = this._legalMoves(r, c);
     }
@@ -147,57 +174,61 @@ class ChessBoard {
   _move(fr, fc, tr, tc) {
     this.board[tr][tc] = this.board[fr][fc];
     this.board[fr][fc] = null;
+    // Castling: a king moving two files brings its rook along
+    if (this.board[tr][tc][1] === 'K' && Math.abs(tc - fc) === 2) {
+      const rookFrom = tc > fc ? 7 : 0;
+      this.board[tr][(fc + tc) / 2] = this.board[tr][rookFrom];
+      this.board[tr][rookFrom] = null;
+    }
     this.lastMove = [fr, fc, tr, tc];
     // Auto-promote pawn to queen
     if (this.board[tr][tc] === 'wP' && tr === 0) this.board[tr][tc] = 'wQ';
     if (this.board[tr][tc] === 'bP' && tr === 7) this.board[tr][tc] = 'bQ';
   }
 
-  /** Apply a move from algebraic notation string */
-  applyNotation(notation, color) {
+  /** Find the squares [fromRow, fromCol, toRow, toCol] for a move in algebraic notation, or null. */
+  findMove(notation, color) {
     const clean = notation.replace(/[+#x]/g, '').replace('=Q', '');
     const pre = color === 'white' ? 'w' : 'b';
 
-    // Castling
-    if (clean === 'O-O' || clean === 'OO') {
+    if (clean === 'O-O' || clean === 'O-O-O') {
       const row = color === 'white' ? 7 : 0;
-      this._move(row, 4, row, 6);
-      this._move(row, 7, row, 5);
-      this._render();
-      return true;
-    }
-    if (clean === 'O-O-O' || clean === 'OOO') {
-      const row = color === 'white' ? 7 : 0;
-      this._move(row, 4, row, 2);
-      this._move(row, 0, row, 3);
-      this._render();
-      return true;
+      return [row, 4, row, clean === 'O-O' ? 6 : 2];
     }
 
     const dest = clean.slice(-2);
     const tc = FILES.indexOf(dest[0]);
     const tr = RANKS.indexOf(dest[1]);
-    if (tc < 0 || tr < 0) return false;
+    if (tc < 0 || tr < 0) return null;
 
-    const pt = ('KQRBN'.includes(clean[0]) && clean[0] === clean[0].toUpperCase()) ? clean[0] : 'P';
-    const fullPiece = pre + pt;
+    const isPiece = 'KQRBN'.includes(clean[0]);
+    const fullPiece = pre + (isPiece ? clean[0] : 'P');
+    // What is left names the starting file and/or rank: "b" in Nbd2, "c" in cxd4
+    const from = clean.slice(isPiece ? 1 : 0, -2);
 
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
         if (this.board[r][c] !== fullPiece) continue;
-        if (this._legalMoves(r, c).some(([a, b]) => a === tr && b === tc)) {
-          this._move(r, c, tr, tc);
-          this._render();
-          return true;
-        }
+        if (![...from].every(ch => ch === FILES[c] || ch === RANKS[r])) continue;
+        if (this._legalMoves(r, c).some(([a, b]) => a === tr && b === tc)) return [r, c, tr, tc];
       }
     }
-    return false;
+    return null;
+  }
+
+  /** Apply a move from algebraic notation string */
+  applyNotation(notation, color) {
+    const move = this.findMove(notation, color);
+    if (!move) return false;
+    this._move(...move);
+    this._render();
+    return true;
   }
 
   _notation(fr, fc, tr, tc) {
     const piece = this.board[fr][fc];
     const dest = FILES[tc] + RANKS[tr];
+    if (piece && piece[1] === 'K' && Math.abs(tc - fc) === 2) return tc > fc ? 'O-O' : 'O-O-O';
     if (piece && piece[1] === 'P') return fc !== tc ? FILES[fc] + 'x' + dest : dest;
     return (piece ? piece[1] : '') + (this.board[tr][tc] ? 'x' : '') + dest;
   }
@@ -243,7 +274,15 @@ class ChessBoard {
     if (type === 'B') slide([[-1,-1],[-1,1],[1,-1],[1,1]]);
     if (type === 'R') slide([[-1,0],[1,0],[0,-1],[0,1]]);
     if (type === 'Q') slide([[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]);
-    if (type === 'K') jump([[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]);
+    if (type === 'K') {
+      jump([[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]);
+      // Castling, judged by the current position only (no move history or check test)
+      if (r === (color === 'w' ? 7 : 0) && c === 4) {
+        const row = this.board[r];
+        if (row[7] === color + 'R' && !row[5] && !row[6]) moves.push([r, 6]);
+        if (row[0] === color + 'R' && !row[1] && !row[2] && !row[3]) moves.push([r, 2]);
+      }
+    }
 
     return moves;
   }

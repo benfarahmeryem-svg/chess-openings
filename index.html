@@ -76,22 +76,30 @@
   <section id="view-practice" class="view">
     <div class="view-header">
       <h1>Practice <em>Mode</em></h1>
-      <p>Play through openings move by move on the interactive board</p>
+      <p>Learn each opening from its own side of the board, then play it from memory</p>
     </div>
     <div class="prac-layout">
       <div class="prac-side">
         <label class="field-label">Choose Opening</label>
         <select id="prac-sel" class="field-sel"></select>
-        <button id="prac-rst" class="btn btn-outline">↺ Reset Board</button>
+        <div class="prac-modes" id="prac-modes" role="group" aria-label="Practice mode">
+          <button type="button" class="active" data-mode="learn" aria-pressed="true">Learn</button>
+          <button type="button" data-mode="recall" aria-pressed="false">Recall</button>
+        </div>
+        <p class="prac-note">Learn shows you each move. Recall asks you to play from memory and counts towards your progress.</p>
         <div class="mv-box">
           <p class="mv-box-title">Move History</p>
           <ol id="mv-hist" class="mv-list"></ol>
         </div>
-        <div id="prac-hint" class="hint-box hidden"></div>
       </div>
       <div class="board-col">
         <div id="prac-board-wrap"></div>
-        <div id="prac-st" class="status-bar">Select an opening and make your first move</div>
+        <div id="prac-st" class="status-bar" role="status">Select an opening and make your first move</div>
+        <div class="prac-actions">
+          <button id="prac-hint-btn" class="btn btn-outline">💡 Hint</button>
+          <button id="prac-rst" class="btn btn-outline">↺ Restart</button>
+          <button id="prac-drill" class="btn btn-primary hidden">Review missed</button>
+        </div>
       </div>
     </div>
   </section>

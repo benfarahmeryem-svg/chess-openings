@@ -254,7 +254,9 @@ body {
 .sq.hl { background: var(--hl-l) !important; }
 .sq.hl.d { background: var(--hl-d) !important; }
 .sq.sel { box-shadow: inset 0 0 0 3px var(--accent); }
-.sq.lm { background: rgba(34,197,94,.22) !important; }
+.sq.lm:not(.hl) { background: #f3e489; }
+.sq.lm.d:not(.hl) { background: #cdbb45; }
+.sq.hint { box-shadow: inset 0 0 0 4px var(--warn); }
 .pc {
   font-size: calc(var(--sq, 52px) * .65);
   line-height: 1;
@@ -263,8 +265,8 @@ body {
   transition: transform .1s;
 }
 .sq:hover .pc { transform: scale(1.08); }
-.pc.white { filter: drop-shadow(0 2px 3px rgba(0,0,0,.8)) drop-shadow(0 0 2px rgba(255,255,255,.6)); }
-.pc.black { filter: drop-shadow(0 2px 3px rgba(0,0,0,.9)); }
+.pc.white { color: #fff; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+.pc.black { color: #161616; filter: drop-shadow(0 0 1px rgba(255,255,255,.55)); }
 .board.sm .pc { font-size: calc(34px * .62); }
 
 /* ── BUTTONS ── */
@@ -404,7 +406,14 @@ body {
 .mv-list li .mn { color: var(--dim); min-width: 18px; }
 .mv-list li .mv { color: var(--g3); }
 .mv-list li .mv-b { color: var(--txt); }
-.hint-box { background: var(--s2); border: 1px solid var(--accent); border-radius: var(--rad); padding: 10px; font-size: 12px; color: var(--accent2); }
+.mv-list li .mv-miss { color: var(--warn); }
+.prac-modes { display: flex; border: 1px solid var(--bd); border-radius: var(--rad); overflow: hidden; }
+.prac-modes button { flex: 1; padding: 8px 10px; border: 0; background: var(--s2); color: var(--dim); font: 500 13px var(--fb); cursor: pointer; }
+.prac-modes button.active { background: var(--g1); color: #04130a; }
+.prac-modes button:focus-visible { outline: 2px solid var(--g3); outline-offset: -3px; }
+.prac-note { font-size: 12px; color: var(--dim); line-height: 1.5; }
+.prac-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.prac-actions .btn:disabled { opacity: .45; cursor: default; }
 .board-col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .status-bar {
   background: var(--s1);
@@ -414,7 +423,7 @@ body {
   font-size: 13px;
   color: var(--txt);
   text-align: center;
-  width: min(472px, 100%);
+  width: min(442px, 100%); /* same as the board with its labels */
   line-height: 1.45;
   white-space: normal;
   overflow: visible;
@@ -627,6 +636,9 @@ body {
   .sql-sidebar { position: static; max-height: none; }
   .prac-layout { flex-direction: column; }
   .prac-side { width: 100%; }
+  .mv-box { min-height: 0; }
+  .mv-list { flex-flow: row wrap; gap: 2px 14px; }
+  .mv-list li .mn { min-width: 0; }
   .status-bar { width: 100% !important; }
   .quiz-card { flex-direction: column; }
   .guide-grid { grid-template-columns: 1fr; }

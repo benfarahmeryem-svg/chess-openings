@@ -67,17 +67,4 @@ document.addEventListener('DOMContentLoaded', () => {
   // SQL Lab loads async (needs sql.js wasm)
   initSQLLab();
 
-  /* ── UPDATE BOARD STATUS BAR WIDTH ── */
-  // The status bar should match the board width on desktop
-  function updateStatusWidth() {
-    const boardEl = document.querySelector('#prac-board-wrap .board');
-    const statusEl = document.getElementById('prac-st');
-    if (boardEl && statusEl) {
-      const boardWrap = document.querySelector('#prac-board-wrap .board-wrap');
-      if (boardWrap) statusEl.style.width = boardWrap.offsetWidth + 'px';
-    }
-  }
-  window.addEventListener('resize', updateStatusWidth);
-  setTimeout(updateStatusWidth, 300);
-
 });

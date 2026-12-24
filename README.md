@@ -36,11 +36,12 @@ Browse 8 major chess openings with:
 - Key ideas and main variation names for each opening
 
 ### ♟ Practice Mode
-- Fully interactive chessboard with coordinate labels (a–h, 1–8) always visible
-- Move-by-move guided practice — play the correct moves in sequence
-- Auto-plays the opponent's response after a short delay
-- Hint system reveals the correct move on wrong attempts
-- Move history panel in standard algebraic notation
+- Play each opening from its own side: the board flips for Black openings and the app plays the other side
+- **Learn** marks each move on the board; **Recall** asks you to play the line from memory
+- Two-step hints: first the piece to move, then where it goes
+- At the end of a Recall run, review just the moves you missed until you find them unaided
+- Only Recall counts towards progress, once per move; a hint or a wrong try counts as a miss
+- Move history panel in standard algebraic notation, with missed moves marked
 
 ### 🃏 Flashcard Quiz
 - Random positions drawn from any point in any opening's move sequence
