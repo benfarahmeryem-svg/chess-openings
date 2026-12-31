@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ── MOBILE DRAWER ── */
   const sidebar    = document.getElementById('sidebar');
   const overlay    = document.getElementById('nav-overlay');
-  const hamburger  = document.getElementById('hamburger');
+  const moreTab    = document.getElementById('more-tab');
   const closeNav   = document.getElementById('close-nav');
 
   function openDrawer() {
@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = '';
   }
 
-  hamburger.addEventListener('click', openDrawer);
+  moreTab.addEventListener('click', openDrawer);
   closeNav.addEventListener('click', closeDrawer);
   overlay.addEventListener('click', closeDrawer);
 
@@ -31,31 +31,36 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') closeDrawer();
   });
 
-  /* ── VIEW SWITCHING ── */
-  document.querySelectorAll('.nb').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const viewId = btn.dataset.view;
+  /* ── VIEW SWITCHING ──
+     The view is kept in the address (#practice), so the phone's back button works. */
+  const links = [...document.querySelectorAll('[data-view]')];
 
-      // Update active nav button
-      document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+  function showView(viewId) {
+    links.forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+    moreTab.classList.toggle('active', !document.querySelector(`.tab[data-view="${viewId}"]`));
 
-      // Switch view
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById('view-' + viewId).classList.add('active');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + viewId).classList.add('active');
 
-      // Scroll to top
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
+    closeDrawer();
 
-      // Close mobile drawer
-      closeDrawer();
+    // Per-view init hooks
+    if (viewId === 'progress') renderProgress();
+    if (viewId === 'monitor')  renderMonitor();
+    if (viewId === 'notation') initNotation();
+  }
 
-      // Per-view init hooks
-      if (viewId === 'progress') renderProgress();
-      if (viewId === 'monitor')  renderMonitor();
-      if (viewId === 'notation') initNotation();
-    });
-  });
+  function viewFromAddress() {
+    const id = location.hash.slice(1);
+    return links.some(b => b.dataset.view === id) ? id : 'explorer';
+  }
+
+  links.forEach(btn => btn.addEventListener('click', () => {
+    if (location.hash !== '#' + btn.dataset.view) history.pushState(null, '', '#' + btn.dataset.view);
+    showView(btn.dataset.view);
+  }));
+  window.addEventListener('popstate', () => showView(viewFromAddress()));
 
   /* ── INITIALISE ALL MODULES ── */
   initExplorer();
@@ -63,6 +68,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initQuiz();
   initProgress();
   initMonitor();
+  initInstall();
+  showView(viewFromAddress());
 
   // SQL Lab loads async (needs sql.js wasm)
   initSQLLab();

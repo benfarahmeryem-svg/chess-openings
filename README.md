@@ -28,6 +28,12 @@ The SQL Lab runs a real **SQLite database inside the browser** using WebAssembly
 
 ## ✨ Features
 
+### 📱 Phone App
+- Install it from the live site: open it on your phone and tap **Install app** (Android), or **Share → Add to Home Screen** (iPhone)
+- Opens full screen from its own icon, with a tab bar at the bottom
+- Works offline, except demo videos and live Lichess stats
+- Updates itself: when a new version is published, the app offers a **Reload** button
+
 ### 🗂 Opening Explorer
 Browse 8 major chess openings with:
 - ECO codes, color played, full move sequences with numbered badges
@@ -177,7 +183,8 @@ The opening appears automatically in Explorer, Practice, Quiz, Progress, SQL Lab
 |---|---|
 | HTML5 + CSS3 + Vanilla JS | Everything — structure, styling, logic |
 | [sql.js](https://sql-js.github.io/sql.js/) v1.10.2 (WebAssembly) | SQLite database running in the browser |
-| [Google Fonts](https://fonts.google.com) — Inter | Typography |
+| [Inter](https://rsms.me/inter/) (in `vendor/`) | Typography |
+| Web app manifest + service worker (`sw.js`) | Installing on phones and working offline |
 | [Lichess Opening Explorer API](https://lichess.org/api#tag/Opening-Explorer) | Live opening statistics |
 | YouTube Thumbnail API | Video preview images |
 | `localStorage` | Persisting practice progress |

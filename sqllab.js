@@ -53,7 +53,10 @@ async function initSQLLab() {
   // ── Init database ──
   async function initDB() {
     const SQL = await initSqlJs({
-      locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${f}`
+      // Browsers block loading the local copy when index.html is opened as a file
+      locateFile: f => (location.protocol === 'file:'
+        ? 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/'
+        : 'vendor/sql.js/') + f
     });
     window.sqlDB = new SQL.Database();
 

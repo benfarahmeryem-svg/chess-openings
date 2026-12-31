@@ -14,6 +14,8 @@ function initExplorer() {
       document.querySelectorAll('.op-item').forEach(i => i.classList.remove('active'));
       item.classList.add('active');
       renderDetail(op);
+      // On phones the details are below the list
+      if (matchMedia('(max-width: 900px)').matches) detail.scrollIntoView({ behavior: 'smooth' });
     });
     list.appendChild(item);
   });
@@ -42,7 +44,7 @@ function initExplorer() {
            target="_blank" rel="noopener"
            title="${op.ytTitle}">
           <img src="https://img.youtube.com/vi/${op.yt}/hqdefault.jpg"
-               alt="${op.name} tutorial" loading="lazy"/>
+               alt="" loading="lazy" onerror="this.remove()"/>
           <div class="d-video-play">
             <div class="d-video-play-btn">▶</div>
             <span class="d-video-label">${op.ytTitle}</span>

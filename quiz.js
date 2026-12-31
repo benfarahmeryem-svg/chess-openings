@@ -34,6 +34,7 @@ function initQuiz() {
     const mi = Math.floor(Math.random() * Math.min(op.fm.length - 1, 6));
 
     board.reset();
+    document.getElementById('quiz-board-wrap').scrollIntoView({ block: 'nearest' });
     for (let i = 0; i < mi; i++) {
       board.applyNotation(op.fm[i], i % 2 === 0 ? 'white' : 'black');
     }
@@ -77,7 +78,9 @@ function initQuiz() {
       : `✗ The correct move was ${correct}.`;
 
     board.applyNotation(correct, currentQ.mi % 2 === 0 ? 'white' : 'black');
-    document.getElementById('q-next').classList.remove('hidden');
+    const next = document.getElementById('q-next');
+    next.classList.remove('hidden');
+    next.scrollIntoView({ block: 'nearest' });   // it can be below the screen on phones
   }
 
   document.getElementById('q-start').addEventListener('click', () => {

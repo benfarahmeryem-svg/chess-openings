@@ -4,6 +4,14 @@
    Green theme · Inter
    ═══════════════════════════════════════════ */
 
+/* ── FONT ── */
+@font-face {
+  font-family: 'Inter';
+  src: url('vendor/inter/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 /* ── TOKENS ── */
 :root {
   --bg:    #111513;
@@ -30,7 +38,11 @@
   --fd: var(--fb);
   --rad: 8px;
   --sidebar-w: 220px;
-  --topbar-h: 56px;
+  --topbar-h: 52px;
+  --tabbar-h: 58px;
+  /* Room for the notch and the home bar when installed on a phone */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
 }
 
 /* ── RESET ── */
@@ -52,13 +64,13 @@ body {
   display: none; /* hidden on desktop */
   position: fixed;
   top: 0; left: 0; right: 0;
-  height: var(--topbar-h);
+  height: calc(var(--topbar-h) + var(--safe-t));
   background: var(--s1);
   border-bottom: 1px solid var(--bd);
   z-index: 200;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: var(--safe-t) 14px 0;
 }
 .topbar-logo {
   display: flex;
@@ -70,23 +82,63 @@ body {
   color: var(--g2);
 }
 .logo-i { width: 34px; height: 34px; }
-.hamburger {
-  background: none;
-  border: 1px solid var(--bd);
-  border-radius: 6px;
-  padding: 6px 9px;
-  cursor: pointer;
+/* ── PHONE TAB BAR, INSTALL HELP, UPDATE NOTICE ── */
+.tabbar {
+  display: none; /* phones only */
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(var(--tabbar-h) + var(--safe-b));
+  padding-bottom: var(--safe-b);
+  background: var(--s1);
+  border-top: 1px solid var(--bd);
+  z-index: 200;
+}
+.tab {
+  flex: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 4px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: 500 11px/1 var(--fb);
+  cursor: pointer;
 }
-.hamburger span {
-  display: block;
-  width: 20px;
-  height: 2px;
-  background: var(--g2);
-  border-radius: 2px;
-  transition: .2s;
+.tab .ic { width: 22px; height: 22px; }
+.tab.active { color: var(--g2); }
+.tab:focus-visible { outline: 2px solid var(--g2); outline-offset: -3px; }
+
+.install-help {
+  margin: auto;
+  width: min(340px, calc(100vw - 32px));
+  padding: 20px;
+  background: var(--s1);
+  color: var(--body);
+  border: 1px solid var(--bd2);
+  border-radius: 12px;
+}
+.install-help::backdrop { background: rgba(0,0,0,.6); }
+.install-help h2 { font-size: 18px; color: var(--txt); margin-bottom: 10px; }
+.install-help ol { padding-left: 20px; margin-bottom: 18px; }
+.install-help li { margin-bottom: 8px; }
+.install-help strong { color: var(--txt); }
+
+.update-bar {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 16px;
+  background: var(--s3);
+  border: 1px solid var(--bd2);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45);
+  font-size: 13px;
+  z-index: 240;
 }
 
 /* ── SIDEBAR ── */
@@ -382,7 +434,7 @@ body {
 .d-name { font-family: var(--fd); font-size: 22px; color: var(--txt); margin-bottom: 12px; }
 .d-video { background: var(--s2); border: 1px solid var(--bd); border-radius: var(--rad); margin: 14px 0; overflow: hidden; }
 .d-video-hdr { padding: 8px 12px; font-size: 11px; color: var(--g2); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid var(--bd); }
-.d-video-thumb { position: relative; cursor: pointer; overflow: hidden; background: #000; display: block; text-decoration: none; }
+.d-video-thumb { position: relative; min-height: 130px; cursor: pointer; overflow: hidden; background: #000; display: block; text-decoration: none; }
 .d-video-thumb img { width: 100%; height: 180px; object-fit: cover; display: block; opacity: .82; transition: opacity .2s; }
 .d-video-thumb:hover img { opacity: 1; }
 .d-video-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; pointer-events: none; }
@@ -681,16 +733,18 @@ body {
 /* ════════════════════════════════
    RESPONSIVE — MOBILE (≤640px)
    KEY: sidebar becomes a slide-in drawer,
-   content gets a top padding for the topbar,
+   content gets padding for the top bar and tab bar,
    all fixed heights removed
 ════════════════════════════════ */
 @media (max-width: 640px) {
   /* Show topbar, hide sidebar by default */
-  .topbar { display: flex; }
+  .topbar, .tabbar { display: flex; }
+  button, select, .sq, .op-item { touch-action: manipulation; } /* no double-tap zoom */
   .close-nav { display: block; }
 
   /* Sidebar hidden off-screen, slides in when .open */
   .sidebar {
+    padding: calc(20px + var(--safe-t)) 12px calc(20px + var(--safe-b));
     transform: translateX(-100%);
   }
   .sidebar.open {
@@ -701,11 +755,44 @@ body {
   /* Main takes full width, pushes down below topbar */
   .main {
     margin-left: 0;
-    padding-top: var(--topbar-h);
+    padding-top: calc(var(--topbar-h) + var(--safe-t));
+    padding-bottom: calc(var(--tabbar-h) + var(--safe-b));
   }
 
   /* Views get smaller padding */
-  .view { padding: 16px 14px 40px; }
+  .view { padding: 16px 14px 24px; }
+  .update-bar { left: 14px; justify-content: space-between; bottom: calc(var(--tabbar-h) + var(--safe-b) + 10px); }
+
+  /* Finger-sized controls; 16px text stops iPhones zooming in on fields */
+  .nb { padding: 13px; font-size: 14px; }
+  .btn:not(.btn-sm) { padding: 13px 18px; }
+  .field-sel, .prac-modes button { min-height: 42px; }
+  .field-sel { font-size: 16px; }
+  .q-opt { padding: 13px; font-size: 15px; }
+  .q-opts { display: grid; grid-template-columns: 1fr 1fr; }
+
+  /* Practice: board, message and buttons fit on one screen */
+  #view-practice { padding-top: 12px; }
+  #view-practice .view-header, .prac-note, .prac-setup .field-label { display: none; }
+  .prac-layout { gap: 10px; }
+  .prac-setup { gap: 8px; }
+  .prac-actions .btn { flex: 1; justify-content: center; }
+
+  /* Quiz: board, question and answers fit on one screen */
+  #view-quiz { padding-top: 12px; }
+  #view-quiz .view-header { display: none; }
+  .quiz-layout { gap: 10px; align-items: stretch; }
+  .quiz-card { padding: 0; gap: 10px; align-items: stretch; }
+  .q-prompt { gap: 10px; }
+  #quiz-board-wrap { scroll-margin-top: calc(var(--topbar-h) + var(--safe-t) + 10px); }
+  #q-next { scroll-margin-bottom: calc(var(--tabbar-h) + var(--safe-b) + 10px); }
+  .quiz-ctrl .btn { flex: 1; justify-content: center; }
+
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; }
+
+  .op-detail:has(.op-ph) { display: none; }
+  .op-list { max-height: none; }
+  .op-detail { scroll-margin-top: calc(var(--topbar-h) + var(--safe-t) + 10px); padding: 16px; }
 
   /* Board fills the screen width on mobile */
   .board-wrap, .board-wrap.sm, .prac-board .board-wrap {
@@ -713,18 +800,19 @@ body {
     --sq: min(52px, calc((100vw - 28px - 28px) / 8));
     padding: 6px 7px 2px 3px;
   }
-  .notation-demo, .quiz-card { padding: 14px 0; background: none; border: 0; }
+  .notation-demo { padding: 14px 0; }
+  .notation-demo, .quiz-card { background: none; border: 0; }
 
   .view-header h1 { font-size: 22px; }
 
   /* SQL editor smaller on mobile */
-  .sql-editor { min-height: 90px; font-size: 12px; }
+  .sql-editor { min-height: 90px; font-size: 16px; }
   .results-box { min-height: 140px; }
 
   /* Stack quiz scores */
   .quiz-scores { gap: 8px; }
-  .score-card { padding: 8px 14px; }
-  .score-card span { font-size: 22px; }
+  .score-card { flex: 1; padding: 6px 8px; line-height: 1.3; }
+  .score-card span { font-size: 18px; }
 
   /* Monitor single column */
   .monitor-grid { grid-template-columns: minmax(0, 1fr); }
