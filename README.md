@@ -19,14 +19,14 @@ I'm training as a database administrator and I love chess. I wanted a project th
 
 **Chess features**
 
-- **Explorer:** 8 openings with their moves, key ideas, variations and a video
+- **Explorer:** 8 openings with their moves, key ideas, variations, a video and results from master games
 - **Strategy:** 18 short lessons, 10 on the basics and one plan per opening, where you find the move on the board
 - **Practice:** learn a line and the reason for each move, then replay it from memory and review missed moves
 - **Quiz:** find the next move from a random position
 - **Notation guide:** an interactive introduction to reading chess moves
 - **Progress:** accuracy per opening, saved in the browser
 
-It can also be installed on a phone and works offline, apart from the videos.
+It can also be installed on a phone and works offline, apart from the videos. Without a connection, the master-game results come from a saved copy.
 
 | Practice | DB Monitor |
 |---|---|
@@ -109,8 +109,10 @@ Then open <http://localhost:8000>.
 | File | Role |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Page, styles and navigation |
-| `data.js`, `lessons.js` | The openings and the strategy lessons |
-| `board.js`, `strategy.js`, `practice.js`, `quiz.js`, `notation.js` | Board and learning modes |
+| `data.js`, `explorer.js` | The openings and their page |
+| `lessons.js`, `strategy.js` | The strategy lessons and the page that runs them |
+| `stats.js` | Saved master-game results, used when Lichess can't be reached |
+| `board.js`, `practice.js`, `quiz.js`, `notation.js` | Board and learning modes |
 | `sqllab.js`, `monitor.js` | Database, SQL challenges and dashboard |
 | `sw.js`, `install.js` | Offline use and installation |
 
@@ -120,8 +122,7 @@ To add an opening, add an entry to `OPENINGS` in `data.js`, and a lesson with it
 
 - **Sample data:** the games and ratings are randomly generated. They are not real results of the players named.
 - **Simulated metrics:** in DB Monitor, the query log and the "Performance Sim" card show example values.
-- **Lichess statistics:** the button in Explorer currently fails because the Lichess API now requires authentication.
 
 ## Credits
 
-Built by [Meryem Benfarah](https://github.com/benfarahmeryem-svg). Chess piece images are licensed CC BY 4.0; see [pieces/CREDITS.md](pieces/CREDITS.md). The licenses for sql.js and the Inter font are in `vendor/`.
+Master-game statistics come from the [Lichess opening explorer](https://lichess.org/api#tag/Opening-Explorer). Built by [Meryem Benfarah](https://github.com/benfarahmeryem-svg). Chess piece images are licensed CC BY 4.0; see [pieces/CREDITS.md](pieces/CREDITS.md). The licenses for sql.js and the Inter font are in `vendor/`.
