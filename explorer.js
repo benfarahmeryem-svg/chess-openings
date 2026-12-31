@@ -56,8 +56,8 @@ function initExplorer() {
       <p class="d-desc">${op.desc}</p>
 
       <div class="fetch-row">
-        <button class="btn btn-sm btn-outline" id="fetch-btn">Live Stats from Lichess</button>
-        <span class="fetch-status" id="fetch-status">Click to load real game data</span>
+        <button class="btn btn-sm btn-outline" id="fetch-btn">Show Master Game Stats</button>
+        <span class="fetch-status" id="fetch-status">Real tournament games, from Lichess</span>
       </div>
       <div id="lichess-stats"></div>
 
@@ -81,61 +81,74 @@ function initExplorer() {
     document.getElementById('fetch-btn').addEventListener('click', () => fetchLichess(op));
   }
 
+  /** The opening's first moves as Lichess expects them: start and end squares, such as e2e4. */
+  function uciMoves(op) {
+    const board = new ChessBoard('');   // no element: used only to work out the squares
+    return op.fm.slice(0, STATS_PLIES).map((san, i) => {
+      const color = i % 2 === 0 ? 'white' : 'black';
+      const [fr, fc, tr, tc] = board.findMove(san, color);
+      board.applyNotation(san, color);
+      return FILES[fc] + RANKS[fr] + FILES[tc] + RANKS[tr];
+    });
+  }
+
   async function fetchLichess(op) {
+    const btn = document.getElementById('fetch-btn');
     const st  = document.getElementById('fetch-status');
     const box = document.getElementById('lichess-stats');
-    st.textContent = 'Fetching from lichess.org…';
+    btn.disabled = true;
+    st.textContent = 'Loading from Lichess…';
     st.className = 'fetch-status';
     try {
-      const play = op.fm.slice(0, 6).join(',');
-      const res  = await fetch(
-        `https://explorer.lichess.ovh/lichess?variant=standard&play=${play}&topGames=0&recentGames=0`
+      // The masters database is open to everyone; the one for all Lichess players needs a login
+      const res = await fetch(
+        `https://explorer.lichess.ovh/masters?play=${uciMoves(op).join(',')}&topGames=0`,
+        { signal: AbortSignal.timeout(8000) }
       );
-      if (!res.ok) throw new Error('Network error');
-      const data = await res.json();
-
-      const total  = (data.white || 0) + (data.draws || 0) + (data.black || 0) || 1;
-      const wp     = Math.round((data.white || 0) / total * 100);
-      const dp     = Math.round((data.draws || 0) / total * 100);
-      const bp     = Math.round((data.black || 0) / total * 100);
-
-      const topMoves = data.moves && data.moves.length
-        ? `<h4 style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--g2);margin:10px 0 6px;font-weight:600">
-             Most Popular Continuations
-           </h4>
-           <div style="display:flex;flex-wrap:wrap;gap:5px">
-             ${data.moves.slice(0, 6).map(m =>
-               `<span class="mv-badge">${m.san}
-                 <span style="color:var(--dim);margin-left:4px">
-                   ${(m.white + m.draws + m.black).toLocaleString()}
-                 </span>
-               </span>`
-             ).join('')}
-           </div>`
-        : '';
-
-      box.innerHTML = `
-        <div class="d-section">
-          <h4>Lichess Stats (Rapid/Classical · 2000+ rated)</h4>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-            <span class="mv-badge" style="color:var(--txt)">White ${wp}%</span>
-            <span class="mv-badge" style="color:var(--dim)">½ Draws ${dp}%</span>
-            <span class="mv-badge" style="color:var(--dim)">Black ${bp}%</span>
-            <span class="mv-badge">${total.toLocaleString()} games</span>
-          </div>
-          <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:10px">
-            <div style="width:${wp}%;background:#e8e4d8"></div>
-            <div style="width:${dp}%;background:#6b8f6b"></div>
-            <div style="width:${bp}%;background:#2a3a2a"></div>
-          </div>
-          ${topMoves}
-        </div>`;
-      st.textContent = '✓ Data loaded from lichess.org';
+      if (!res.ok) throw new Error(`Lichess answered ${res.status}`);
+      box.innerHTML = statsHtml(op, await res.json());
+      st.textContent = '✓ Live data from Lichess';
       st.className = 'fetch-status ok';
-    } catch {
-      box.innerHTML = '';
-      st.textContent = '⚠ Could not fetch — check internet connection';
-      st.className = 'fetch-status bad';
+    } catch (err) {
+      console.warn('Live statistics unavailable:', err);
+      const saved = SAVED_STATS[op.id];
+      box.innerHTML = saved ? statsHtml(op, saved) : '';
+      st.textContent = saved
+        ? `Lichess can't be reached. Showing data saved on ${SAVED_STATS_DATE}.`
+        : "Lichess can't be reached. Try again later.";
+      st.className = 'fetch-status' + (saved ? '' : ' bad');
+    } finally {
+      btn.disabled = false;
     }
+  }
+
+  function statsHtml(op, data) {
+    const games = x => x.white + x.draws + x.black;
+    const total = games(data);
+    if (!total) return '<p class="stats-note">No master games found for this position.</p>';
+    const pct  = n => Math.round(n / total * 100);
+    const line = op.fm.slice(0, STATS_PLIES)
+      .map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ` : '') + m).join(' ');
+    const next = data.moves.filter(m => pct(games(m)) >= 1).slice(0, 6).map(m =>
+      `<span class="mv-badge">${m.san} <span class="stats-n">${pct(games(m))}%</span></span>`
+    ).join('');
+
+    return `
+      <div class="d-section">
+        <h4>Results in Master Games</h4>
+        <p class="stats-note">${total.toLocaleString('en')} games after ${line}</p>
+        <div class="stats-bar">
+          <span class="w" style="width:${data.white / total * 100}%"></span>
+          <span class="d" style="width:${data.draws / total * 100}%"></span>
+          <span class="b" style="width:${data.black / total * 100}%"></span>
+        </div>
+        <div class="stats-key">
+          <span class="w">White wins ${pct(data.white)}%</span>
+          <span class="d">Draws ${pct(data.draws)}%</span>
+          <span class="b">Black wins ${pct(data.black)}%</span>
+        </div>
+        <h4>Most Played Next Moves</h4>
+        <div class="stats-next">${next}</div>
+      </div>`;
   }
 }

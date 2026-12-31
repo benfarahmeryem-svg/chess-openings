@@ -454,6 +454,15 @@ body {
 .fetch-status { font-size: 11px; color: var(--dim); }
 .fetch-status.ok { color: var(--ok); }
 .fetch-status.bad { color: var(--er); }
+.stats-note { font-size: 13px; color: var(--body); margin-bottom: 10px; }
+.stats-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; border: 1px solid var(--bd); }
+.stats-bar .w, .stats-key .w::before { background: #e8e4d8; }
+.stats-bar .d, .stats-key .d::before { background: #6b8f6b; }
+.stats-bar .b, .stats-key .b::before { background: #0b0f0c; }
+.stats-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 14px; font-size: 13px; color: var(--body); }
+.stats-key span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; border: 1px solid var(--dim); }
+.stats-next { display: flex; flex-wrap: wrap; gap: 6px; }
+.stats-n { color: var(--dim); margin-left: 3px; }
 
 /* ── PRACTICE ── */
 .prac-layout {
