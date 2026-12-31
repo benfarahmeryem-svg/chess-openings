@@ -1,228 +1,126 @@
 # ♟ ChessOpener
 
-> **A full-featured chess openings study app built with pure Vanilla HTML/CSS/JS — no frameworks, no build step, no dependencies.**
->
-> Built by **Meryem Benfarah** — DBA student, combining a passion for databases with a love for chess.
+A web app for learning chess openings, with a real SQL database running in the browser.
 
-![Version](https://img.shields.io/badge/version-4.0-22c55e?style=flat-square)
-![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)
-![HTML](https://img.shields.io/badge/HTML-only-22c55e?style=flat-square&logo=html5)
-![No Dependencies](https://img.shields.io/badge/dependencies-zero-22c55e?style=flat-square)
-![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-22c55e?style=flat-square&logo=github)
+**[Open the live demo](https://benfarahmeryem-svg.github.io/chess-openings/)**
 
----
+![SQL Lab: challenges on the left, SQL editor and results on the right](docs/sql-lab.png)
 
-## 🌐 Live Demo
+## Why I built it
 
-**👉 [benfarahmeryem-svg.github.io/chess-openings](https://benfarahmeryem-svg.github.io/chess-openings/)**
+I'm training as a database administrator and I love chess. I wanted a project that let me practise schema design and SQL on a subject I enjoy, in a form anyone can try without installing a database.
 
----
+## What it does
 
-## 💡 About This Project
+**Database features**
 
-This app was built as a personal portfolio project during my DBA studies. I wanted to go beyond generic todo-list tutorials and build something that genuinely interests me — chess — while practising the skills that matter most in database work: SQL query writing, query optimization, schema design, and live database monitoring.
+- **SQL Lab:** write and run queries on a SQLite database, with 8 challenges, hints and solutions
+- **DB Monitor:** game statistics queried from that database and refreshed every 5 seconds
 
-The SQL Lab runs a real **SQLite database inside the browser** using WebAssembly, with 8 progressive challenges covering everything from basic `SELECT` statements to window functions and CTEs. The DB Monitor tab shows live metrics on that database — the same kind of dashboard a DBA would build on top of a production PostgreSQL instance.
+**Chess features**
 
----
+- **Explorer:** 8 openings with their moves, key ideas, variations and a video
+- **Practice:** learn a line with guidance, then replay it from memory and review missed moves
+- **Quiz:** find the next move from a random position
+- **Notation guide:** an interactive introduction to reading chess moves
+- **Progress:** accuracy per opening, saved in the browser
 
-## ✨ Features
+It can also be installed on a phone and works offline, apart from the videos.
 
-### 📱 Phone App
-- Install it from the live site: open it on your phone and tap **Install app** (Android), or **Share → Add to Home Screen** (iPhone)
-- Opens full screen from its own icon, with a tab bar at the bottom
-- Works offline, except demo videos and live Lichess stats
-- Updates itself: when a new version is published, the app offers a **Reload** button
+| Practice | DB Monitor |
+|---|---|
+| ![Practice board](docs/practice.png) | ![DB Monitor dashboard](docs/db-monitor.png) |
 
-### 🗂 Opening Explorer
-Browse 8 major chess openings with:
-- ECO codes, color played, full move sequences with numbered badges
-- YouTube demo video thumbnail — click to watch a tutorial before practicing
-- **Live Lichess stats** — fetch real win/draw/loss percentages and most popular continuations directly from the Lichess Opening Explorer API
-- Key ideas and main variation names for each opening
+## The database
 
-### ♟ Practice Mode
-- Play each opening from its own side: the board flips for Black openings and the app plays the other side
-- **Learn** marks each move on the board; **Recall** asks you to play the line from memory
-- Hints: Learn spells out the marked move; Recall shows the piece first, then where it goes
-- Realistic wooden Staunton pieces
-- At the end of a Recall run, review just the moves you missed until you find them unaided
-- Only Recall counts towards progress, once per move; a hint or a wrong try counts as a miss
-- Move history panel in standard algebraic notation, with missed moves marked
+```mermaid
+erDiagram
+    openings ||--o{ games : "opening_id"
+    players ||--o{ games : "white_player_id"
+    players ||--o{ games : "black_player_id"
+    players ||--o{ player_ratings : "player_id"
+    openings {
+        int id PK
+        text name
+        text eco
+        text color
+        text first_moves
+    }
+    players {
+        int id PK
+        text name
+        text country
+    }
+    games {
+        int id PK
+        int opening_id
+        int white_player_id
+        int black_player_id
+        text result
+        text played_date
+        int moves
+    }
+    player_ratings {
+        int id PK
+        int player_id
+        int elo
+        text recorded_date
+    }
+```
 
-### 🃏 Flashcard Quiz
-- Random positions drawn from any point in any opening's move sequence
-- 4-choice multiple choice to guess the next correct move
-- Streak counter, score tracker, and instant board feedback
+Indexes cover `games(opening_id)`, `games(played_date)` and `player_ratings(player_id)`.
 
-### 📐 Notation Guide
-A complete lesson in algebraic chess notation — built because I noticed many beginners (including myself at first) struggle to read moves like `Nf3`, `O-O`, or `Bb5+`. Includes:
-- Interactive step-by-step demo board (plays through the Ruy López)
-- Reference tables for piece letters, special symbols, and disambiguation
-- Plain-language explanation of how to read any move
+The challenges practise joins, conditional aggregation, `HAVING`, date functions, subqueries, window functions and CTEs. For example, this query finds players with more wins than average:
 
-### 📊 Progress Dashboard
-- Per-opening accuracy tracking stored in `localStorage`
-- Visual progress bars with mastery detection ("Mastered" at ≥80% accuracy over 5+ attempts)
-- Overall stats: total moves played, accuracy %, openings mastered
-
-### 🗄 SQL Lab
-A real **SQLite database running entirely in the browser** via [sql.js](https://sql-js.github.io/sql.js/) (WebAssembly). This is the feature I am most proud of as a DBA student — it lets you practise real query optimization without needing to install anything.
-
-**Schema:**
 ```sql
-openings       -- id, name, eco, color, first_moves
-players        -- id, name, country  (10 grandmasters seeded)
-games          -- id, opening_id, white_player_id, black_player_id, result, played_date, moves
-               -- (60 games seeded, years 2019–2024)
-player_ratings -- id, player_id, elo, recorded_date
+WITH wins AS (
+  SELECT p.name, COUNT(*) AS win_count
+  FROM games g
+  JOIN players p
+    ON (g.white_player_id = p.id AND g.result = '1-0')
+    OR (g.black_player_id = p.id AND g.result = '0-1')
+  GROUP BY p.id
+)
+SELECT name, win_count
+FROM wins
+WHERE win_count > (SELECT AVG(win_count) FROM wins)
+ORDER BY win_count DESC;
 ```
 
-**Indexes created:**
-```sql
-CREATE INDEX idx_g_op ON games(opening_id);
-CREATE INDEX idx_g_dt ON games(played_date);
-CREATE INDEX idx_r_pl ON player_ratings(player_id);
-```
+## Technical choices
 
-**8 progressive challenges:**
+- **SQLite through WebAssembly ([sql.js](https://sql-js.github.io/sql.js/)):** visitors get a real SQL engine with no server to run.
+- **Plain HTML, CSS and JavaScript:** there is no framework or build step.
+- **Service worker:** keeps the app available offline.
 
-| # | Difficulty | Concept Practised |
-|---|---|---|
-| 1 | 🟢 Easy | SELECT with specific columns, ORDER BY |
-| 2 | 🟢 Easy | COUNT, LEFT JOIN, GROUP BY |
-| 3 | 🟡 Medium | CASE WHEN inside aggregates, HAVING |
-| 4 | 🟡 Medium | MAX() with GROUP BY, LIMIT |
-| 5 | 🟡 Medium | Date functions (strftime), multi-column GROUP BY |
-| 6 | 🔴 Hard | Correlated subquery inside HAVING |
-| 7 | 🔴 Hard | Window function — COUNT() OVER (ORDER BY …) |
-| 8 | 🔴 Hard | CTE (WITH clause) with aggregate comparison |
-
-Keyboard shortcuts: `Ctrl+Enter` runs the query · `Tab` indents · Hint button shows guidance · "Show Solution" reveals the full answer.
-
-### 🖥 DB Monitor
-A live dashboard auto-refreshing every 5 seconds that treats the SQL Lab database as a real production database. Shows:
-- Row counts, avg/min/max game length, result breakdown with visual bar
-- Top opening by game count, top player by wins
-- Simulated query execution log with millisecond timings
-- Table health grid — win rate per opening with Balanced / White favored / Black favored indicators
-
-This mirrors the kind of monitoring interface a DBA would build on top of `pg_stat_statements` and `pg_stat_user_tables` in PostgreSQL.
-
----
-
-## 📁 Project Structure
-
-```
-chess-openings/
-└── index.html      ← The entire application — open and run
-└── README.md       ← This file
-└── GITHUB_SETUP.md ← Personal deployment notes
-```
-
-The whole app is one self-contained HTML file. All CSS and JavaScript are inline. This was a deliberate choice: it makes the project trivially easy to share, host, and open without any tooling.
-
----
-
-## 🚀 Run Locally
+## Run it locally
 
 ```bash
 git clone https://github.com/benfarahmeryem-svg/chess-openings.git
 cd chess-openings
-open index.html          # macOS
-# or double-click index.html on Windows / Linux
-```
-
-For the Lichess API fetch (live opening stats), run a local server to avoid CORS issues:
-
-```bash
 python -m http.server 8000
-# then open http://localhost:8000
 ```
 
----
+Then open <http://localhost:8000>.
 
-## 🌍 Deployed With GitHub Pages
+## Project structure
 
-Live at: **[benfarahmeryem-svg.github.io/chess-openings](https://benfarahmeryem-svg.github.io/chess-openings/)**
-
-Settings used: **Settings → Pages → Deploy from branch → main → / (root)**
-
----
-
-## ➕ Adding New Openings
-
-In `index.html`, find the `OPENINGS` array at the top of the `<script>` block and add a new entry:
-
-```javascript
-{
-  id: "nimzo-indian",
-  name: "Nimzo-Indian Defense",
-  eco: "E20–E59",
-  color: "Black",
-  fm: ["d4","Nf6","c4","e6","Nc3","Bb4","e3","O-O","Bd3","d5"],
-  yt: "YOUTUBE_VIDEO_ID",
-  ytTitle: "Nimzo-Indian Defense | Chess Openings",
-  desc: "Black pins the Nc3 knight with Bb4, controlling the center indirectly.",
-  ideas: [
-    "Pin the knight with Bb4 to control e4",
-    "Create long-term structural imbalances",
-    "Fight for the center without a central pawn"
-  ],
-  alts: ["Classical (4.e3)", "Sämisch (4.a3)", "Rubinstein (4.e3 c5)"]
-}
-```
-
-The opening appears automatically in Explorer, Practice, Quiz, Progress, SQL Lab, and DB Monitor.
-
----
-
-## 🛠 Tech Stack
-
-| Technology | Purpose |
+| File | Role |
 |---|---|
-| HTML5 + CSS3 + Vanilla JS | Everything — structure, styling, logic |
-| [sql.js](https://sql-js.github.io/sql.js/) v1.10.2 (WebAssembly) | SQLite database running in the browser |
-| [Inter](https://rsms.me/inter/) (in `vendor/`) | Typography |
-| Web app manifest + service worker (`sw.js`) | Installing on phones and working offline |
-| [Lichess Opening Explorer API](https://lichess.org/api#tag/Opening-Explorer) | Live opening statistics |
-| YouTube Thumbnail API | Video preview images |
-| `localStorage` | Persisting practice progress |
+| `index.html`, `style.css`, `app.js` | Page, styles and navigation |
+| `data.js` | The openings |
+| `board.js`, `practice.js`, `quiz.js`, `notation.js` | Board and learning modes |
+| `sqllab.js`, `monitor.js` | Database, SQL challenges and dashboard |
+| `sw.js`, `install.js` | Offline use and installation |
 
----
+To add an opening, add an entry to `OPENINGS` in `data.js`.
 
-## 📖 Openings Included
+## Known limits
 
-| Opening | ECO | Color | Style |
-|---|---|---|---|
-| Sicilian Defense | B20–B99 | Black | Sharp / Tactical |
-| French Defense | C00–C19 | Black | Solid / Positional |
-| Italian Game | C50–C59 | White | Classical / Beginner-friendly |
-| Ruy López | C60–C99 | White | Deep / Strategic |
-| Queen's Gambit | D06–D69 | White | Positional / Classical |
-| King's Indian Defense | E60–E99 | Black | Dynamic / Aggressive |
-| Caro-Kann Defense | B10–B19 | Black | Solid / Endgame-oriented |
-| London System | D02 | White | System / Low-theory |
+- **Sample data:** the games and ratings are randomly generated. They are not real results of the players named.
+- **Simulated metrics:** in DB Monitor, the query log and the "Performance Sim" card show example values.
+- **Lichess statistics:** the button in Explorer currently fails because the Lichess API now requires authentication.
 
----
+## Credits
 
-## 👩‍💻 About the Author
-
-**Meryem Benfarah** — DBA student with a focus on query optimization, database monitoring, and performance tuning.
-
-This project reflects what I genuinely find interesting: building real tools that use databases in practical ways. The SQL Lab and DB Monitor are the parts that most closely connect to my studies — designing schemas, writing optimized queries, and presenting database health in a way that's immediately readable.
-
-- GitHub: [@benfarahmeryem-svg](https://github.com/benfarahmeryem-svg)
-- Live project: [benfarahmeryem-svg.github.io/chess-openings](https://benfarahmeryem-svg.github.io/chess-openings/)
-
----
-
-## 📄 License
-
-MIT License — free to use, fork, and build on.
-
-The chess piece images are the exception: they are licensed CC BY 4.0. See [pieces/CREDITS.md](pieces/CREDITS.md).
-
----
-
-*Made with ♟ and a lot of SQL — Meryem Benfarah*
+Built by [Meryem Benfarah](https://github.com/benfarahmeryem-svg). Chess piece images are licensed CC BY 4.0; see [pieces/CREDITS.md](pieces/CREDITS.md). The licenses for sql.js and the Inter font are in `vendor/`.
