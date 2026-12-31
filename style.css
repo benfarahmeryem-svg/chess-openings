@@ -533,6 +533,10 @@ a.btn-primary { color: #0f1a13; }
 .prac-modes button:focus-visible { outline: 2px solid var(--g3); outline-offset: -3px; }
 .prac-note { font-size: 12px; color: var(--dim); line-height: 1.5; }
 .prac-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.voice-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.voice-bar:empty { display: none; }
+.voice-toggle[aria-pressed="true"] { border-color: var(--g1); color: var(--g2); }
+.q-prompt .voice-bar { margin-top: 12px; }
 .prac-actions .btn:disabled { opacity: .45; cursor: default; }
 .status-bar {
   background: var(--s1);
@@ -812,6 +816,7 @@ a.btn-primary { color: #0f1a13; }
   .nb { padding: 13px; font-size: 14px; }
   .btn:not(.btn-sm) { padding: 13px 18px; }
   .field-sel, .prac-modes button { min-height: 42px; }
+  .voice-bar .btn { min-height: 40px; }
   .field-sel { font-size: 16px; }
   .q-opt { padding: 13px; font-size: 15px; }
   .q-opts { display: grid; grid-template-columns: 1fr 1fr; }

@@ -26,6 +26,7 @@ function initQuiz() {
   }
 
   function nextQuestion() {
+    Voice.say('quiz', '');
     document.getElementById('q-fb').classList.add('hidden');
     document.getElementById('q-next').classList.add('hidden');
     document.getElementById('q-opts').innerHTML = '';
@@ -77,6 +78,7 @@ function initQuiz() {
       ? `✓ Correct!${streak > 1 ? ` ${streak} in a row` : ''}`
       : `✗ The correct move was ${correct}.`;
     fb.insertAdjacentHTML('beforeend', `<span class="why">${currentQ.op.why[currentQ.mi]}</span>`);
+    Voice.say('quiz', fb.innerHTML);
 
     board.applyNotation(correct, currentQ.mi % 2 === 0 ? 'white' : 'black');
     const next = document.getElementById('q-next');

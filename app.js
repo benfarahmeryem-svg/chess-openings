@@ -47,6 +47,8 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo(0, 0);
     closeDrawer();
 
+    Voice.enter(viewId);
+
     // Per-view init hooks
     if (viewId === 'progress') renderProgress();
     if (viewId === 'monitor')  renderMonitor();
@@ -66,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('popstate', () => showView(viewFromAddress()));
 
   /* ── INITIALISE ALL MODULES ── */
+  Voice.init();
   initExplorer();
   initPractice();
   initQuiz();

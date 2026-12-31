@@ -41,10 +41,12 @@ function initPractice() {
   const why        = i => `<span class="why">${current.why[i]}</span>`;
   const theirIdea  = i => (i < 0 ? '' : `<span class="why dim-text">${sideToMove(i) === 'white' ? 'White' : 'Black'}’s ${label(i)}: ${current.why[i]}</span>`);
 
-  function setStatus(msg, type) {
+  /** Show a message. The voice reads it too, or reads `speech` instead when given. */
+  function setStatus(msg, type, speech = msg) {
     const bar = $('prac-st');
     bar.innerHTML = msg;
     bar.className = 'status-bar' + (type ? ' ' + type : '');
+    Voice.say('practice', speech);
   }
 
   function renderHistory() {
@@ -95,7 +97,7 @@ function initPractice() {
     if (moveIndex >= current.fm.length) return finish();
     if (isMine(moveIndex)) return promptMove();
 
-    setStatus(`${sideToMove(moveIndex) === 'white' ? 'White' : 'Black'} is replying…`);
+    setStatus(`${sideToMove(moveIndex) === 'white' ? 'White' : 'Black'} is replying…`, '', '');
     timer = setTimeout(() => {
       board.applyNotation(current.fm[moveIndex], sideToMove(moveIndex));
       moveIndex++;
@@ -109,7 +111,9 @@ function initPractice() {
     hintBtn.disabled = false;
     if (mode === 'learn' && !drill) {
       showHint(2);
-      setStatus(`Play <strong>${label(moveIndex)}</strong>${why(moveIndex)}${theirIdea(moveIndex - 1)}`);
+      const play = `Play <strong>${label(moveIndex)}</strong>${why(moveIndex)}`;
+      const reply = theirIdea(moveIndex - 1);
+      setStatus(play + reply, '', `${reply}<br>${play}`);   // aloud, in the order the moves are played
       if (hintQueued) giveHint();
       return;
     }
@@ -144,7 +148,8 @@ function initPractice() {
     showHint(mode === 'learn' && !drill ? 2 : Math.min(hintLevel + 1, 2));
     setStatus(hintLevel === 1
       ? 'Hint: move the marked piece. Press Hint again to see where it goes.'
-      : `Hint: <strong>${label(moveIndex)}</strong> is the ${describeMove()}.${why(moveIndex)}`, 'hinting');
+      : `Hint: <strong>${label(moveIndex)}</strong> is the ${describeMove()}.${why(moveIndex)}`, 'hinting',
+      hintLevel === 1 ? undefined : `Hint: move the ${describeMove()}.${why(moveIndex)}`);
     board.el.querySelectorAll('.hint').forEach(sq => sq.classList.add('pulse'));
   }
 
@@ -161,7 +166,10 @@ function initPractice() {
     const total = current.fm.filter((_, i) => isMine(i)).length;
 
     if (mode === 'learn') {
-      setStatus(`✓ That's the ${current.name}. Switch to <strong>Recall</strong> to play it from memory.`, 'ok');
+      const last = moveIndex - 1;
+      const reply = isMine(last) ? '' : theirIdea(last);
+      const done = `✓ That's the ${current.name}. Switch to <strong>Recall</strong> to play it from memory.`;
+      setStatus(done + reply, 'ok', `${reply}<br>${done}`);
     } else if (!missed.size) {
       setStatus(`✓ ${total}/${total} from memory. You know this line of the ${current.name}!`, 'ok');
     } else {

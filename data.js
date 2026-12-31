@@ -108,7 +108,7 @@ const OPENINGS = [
       "Prepares e4.",
       "The bishop takes the long diagonal and looks at d4.",
       "Builds a big center. Black allows it and plans to attack it later.",
-      "Stops e5 and prepares …e5.",
+      "Stops White from playing e5 and prepares Black’s own …e5.",
       "Develops and protects d4.",
       "The king is safe, so Black is ready to hit the center with …e5 or …c5."
     ],

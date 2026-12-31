@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" href="icons/icon-192.png"/>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
-<link rel="stylesheet" href="style.css?v=8"/>
+<link rel="stylesheet" href="style.css?v=9"/>
 <script src="vendor/sql.js/sql-wasm.js" defer></script>
 </head>
 <body>
@@ -107,6 +107,7 @@
             <div class="st-side">
               <p class="st-text" id="st-text"></p>
               <div class="st-fb hidden" id="st-fb" role="status"></div>
+              <div class="voice-bar"></div>
               <div class="prac-actions">
                 <button class="btn btn-outline" id="st-back">Back</button>
                 <button class="btn btn-hint" id="st-hint">Hint</button>
@@ -142,6 +143,7 @@
       <div id="prac-board-wrap" class="prac-board"></div>
       <div class="prac-play">
         <div id="prac-st" class="status-bar" role="status">Select an opening and make your first move</div>
+        <div class="voice-bar"></div>
         <div class="prac-actions">
           <button id="prac-hint-btn" class="btn btn-hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.7 10.7c.5.5.7 1 .7 1.8h6c0-.8.2-1.3.7-1.8A6 6 0 0 0 12 3z"/></svg>Hint</button>
           <button id="prac-rst" class="btn btn-outline"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg>Restart</button>
@@ -174,6 +176,7 @@
           <p id="q-q">Press Start to begin</p>
           <div id="q-opts" class="q-opts"></div>
           <div id="q-fb" class="q-fb hidden"></div>
+          <div class="voice-bar"></div>
         </div>
       </div>
       <div class="quiz-ctrl">
@@ -308,19 +311,20 @@
 
 <!-- Scripts in dependency order. Raise ?v= here and on style.css when you publish changes,
      so browsers do not mix saved old files with new ones. -->
-<script src="data.js?v=8"></script>
-<script src="lessons.js?v=8"></script>
-<script src="board.js?v=8"></script>
-<script src="stats.js?v=8"></script>
-<script src="strategy.js?v=8"></script>
-<script src="explorer.js?v=8"></script>
-<script src="practice.js?v=8"></script>
-<script src="quiz.js?v=8"></script>
-<script src="notation.js?v=8"></script>
-<script src="progress.js?v=8"></script>
-<script src="sqllab.js?v=8"></script>
-<script src="monitor.js?v=8"></script>
-<script src="install.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="data.js?v=9"></script>
+<script src="lessons.js?v=9"></script>
+<script src="board.js?v=9"></script>
+<script src="voice.js?v=9"></script>
+<script src="stats.js?v=9"></script>
+<script src="strategy.js?v=9"></script>
+<script src="explorer.js?v=9"></script>
+<script src="practice.js?v=9"></script>
+<script src="quiz.js?v=9"></script>
+<script src="notation.js?v=9"></script>
+<script src="progress.js?v=9"></script>
+<script src="sqllab.js?v=9"></script>
+<script src="monitor.js?v=9"></script>
+<script src="install.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

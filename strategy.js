@@ -33,6 +33,7 @@ function renderStrategy(lessonId) {
   renderLessonList(lesson);
 
   if (lesson) return runLesson(lesson);
+  Voice.say('strategy', '');
 
   const done = loadLessonsDone();
   const next = LESSONS.find(l => !done.includes(l.id)) || LESSONS[0];
@@ -85,6 +86,7 @@ function runLesson(lesson) {
     $('st-fb').innerHTML = html;
     $('st-fb').className = 'st-fb' + (type ? ' ' + type : '');
     $('st-fb').classList.toggle('hidden', !html);
+    Voice.say('strategy', html);
   }
 
   function showStep(i) {
@@ -99,6 +101,7 @@ function runLesson(lesson) {
     $('st-count').textContent = `${index + 1} of ${lesson.steps.length}`;
     $('st-text').innerHTML = step.ask ? `<strong class="st-turn">Your move</strong>${step.ask}` : step.text;
     say('');
+    Voice.say('strategy', $('st-text').innerHTML);
 
     $('st-back').disabled = index === 0;
     $('st-hint').classList.toggle('hidden', !step.ask);

@@ -23,6 +23,7 @@ I'm training as a database administrator and I love chess. I wanted a project th
 - **Strategy:** 18 short lessons, 10 on the basics and one plan per opening, where you find the move on the board
 - **Practice:** learn a line and the reason for each move, then replay it from memory and review missed moves
 - **Quiz:** find the next move from a random position
+- **Read aloud:** a voice reads the explanations in Strategy, Practice and Quiz
 - **Notation guide:** an interactive introduction to reading chess moves
 - **Progress:** accuracy per opening, saved in the browser
 
@@ -113,6 +114,7 @@ Then open <http://localhost:8000>.
 | `lessons.js`, `strategy.js` | The strategy lessons and the page that runs them |
 | `stats.js` | Saved master-game results, used when Lichess can't be reached |
 | `board.js`, `practice.js`, `quiz.js`, `notation.js` | Board and learning modes |
+| `voice.js` | Reads explanations aloud with the device's own voices |
 | `sqllab.js`, `monitor.js` | Database, SQL challenges and dashboard |
 | `sw.js`, `install.js` | Offline use and installation |
 
