@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" href="icons/icon-192.png"/>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
-<link rel="stylesheet" href="style.css?v=6"/>
+<link rel="stylesheet" href="style.css?v=7"/>
 <script src="vendor/sql.js/sql-wasm.js" defer></script>
 </head>
 <body>
@@ -41,6 +41,7 @@
 
   <ul class="nav-links">
     <li><button class="nb active" data-view="explorer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>Explorer</button></li>
+    <li><button class="nb" data-view="strategy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Strategy</button></li>
     <li><button class="nb" data-view="practice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M9 10.5h6M10.5 10.5c0 4-1 5.5-2.5 7h8c-1.5-1.5-2.5-3-2.5-7M6.5 21h11"/></svg>Practice</button></li>
     <li><button class="nb" data-view="quiz"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.8v.1"/></svg>Quiz</button></li>
     <li><button class="nb" data-view="notation"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Notation Guide</button></li>
@@ -50,7 +51,7 @@
   </ul>
 
   <div class="nav-foot">
-    <span>v4.0 · Meryem Benfarah</span>
+    <span>v4.1 · Meryem Benfarah</span>
     <a href="https://github.com/benfarahmeryem-svg/chess-openings/blob/main/pieces/CREDITS.md" target="_blank" rel="noopener">Chess piece credits</a>
   </div>
 </nav>
@@ -78,6 +79,50 @@
     </div>
   </section>
 
+  <!-- STRATEGY -->
+  <section id="view-strategy" class="view">
+    <div class="view-header">
+      <h1>Chess <em>Strategy</em></h1>
+      <p>Short lessons on how to think: the basics first, then a plan for each opening</p>
+    </div>
+    <div class="explorer-layout" id="strategy-layout">
+      <nav class="op-list" id="st-list" aria-label="Strategy lessons"></nav>
+      <div class="op-detail">
+        <div class="op-ph" id="st-ph">
+          <img src="pieces/wQ.webp" alt="">
+          <p>Read a position, then find the move yourself</p>
+          <a class="btn btn-primary" id="st-start" href="#strategy">Start</a>
+        </div>
+        <div class="hidden" id="st-lesson">
+          <a class="st-all" href="#strategy">← All lessons</a>
+          <div class="st-head">
+            <div>
+              <div class="d-eco" id="st-group"></div>
+              <h2 class="d-name" id="st-title"></h2>
+            </div>
+            <span class="dim-text small-text" id="st-count"></span>
+          </div>
+          <div class="st-body">
+            <div id="st-board-wrap"></div>
+            <div class="st-side">
+              <p class="st-text" id="st-text"></p>
+              <div class="st-fb hidden" id="st-fb" role="status"></div>
+              <div class="prac-actions">
+                <button class="btn btn-outline" id="st-back">Back</button>
+                <button class="btn btn-hint" id="st-hint">Hint</button>
+                <button class="btn btn-primary" id="st-next">Next</button>
+              </div>
+              <div class="prac-actions hidden" id="st-end">
+                <button class="btn btn-primary" id="st-practice">Practice this opening</button>
+                <a class="btn btn-outline" id="st-following" href="#strategy"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- PRACTICE -->
   <section id="view-practice" class="view">
     <div class="view-header">
@@ -92,7 +137,7 @@
           <button type="button" class="active" data-mode="learn" aria-pressed="true">Learn</button>
           <button type="button" data-mode="recall" aria-pressed="false">Recall</button>
         </div>
-        <p class="prac-note">Learn shows you each move. Recall asks you to play from memory and counts towards your progress.</p>
+        <p class="prac-note">Learn shows you each move and the reason for it. Recall asks you to play from memory and counts towards your progress.</p>
       </div>
       <div id="prac-board-wrap" class="prac-board"></div>
       <div class="prac-play">
@@ -101,6 +146,7 @@
           <button id="prac-hint-btn" class="btn btn-hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.7 10.7c.5.5.7 1 .7 1.8h6c0-.8.2-1.3.7-1.8A6 6 0 0 0 12 3z"/></svg>Hint</button>
           <button id="prac-rst" class="btn btn-outline"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg>Restart</button>
           <button id="prac-drill" class="btn btn-primary hidden">Review missed</button>
+          <button id="prac-plan" class="btn btn-primary hidden">See the plan</button>
         </div>
       </div>
       <div class="mv-box">
@@ -233,6 +279,7 @@
 <!-- ═══ PHONE TAB BAR ═══ -->
 <nav class="tabbar" aria-label="Main sections">
   <button class="tab active" data-view="explorer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>Explorer</button>
+  <button class="tab" data-view="strategy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Strategy</button>
   <button class="tab" data-view="practice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M9 10.5h6M10.5 10.5c0 4-1 5.5-2.5 7h8c-1.5-1.5-2.5-3-2.5-7M6.5 21h11"/></svg>Practice</button>
   <button class="tab" data-view="quiz"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.8v.1"/></svg>Quiz</button>
   <button class="tab" data-view="progress"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V6M17 16V9"/></svg>Progress</button>
@@ -261,16 +308,18 @@
 
 <!-- Scripts in dependency order. Raise ?v= here and on style.css when you publish changes,
      so browsers do not mix saved old files with new ones. -->
-<script src="data.js?v=6"></script>
-<script src="board.js?v=6"></script>
-<script src="explorer.js?v=6"></script>
-<script src="practice.js?v=6"></script>
-<script src="quiz.js?v=6"></script>
-<script src="notation.js?v=6"></script>
-<script src="progress.js?v=6"></script>
-<script src="sqllab.js?v=6"></script>
-<script src="monitor.js?v=6"></script>
-<script src="install.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="lessons.js?v=7"></script>
+<script src="board.js?v=7"></script>
+<script src="strategy.js?v=7"></script>
+<script src="explorer.js?v=7"></script>
+<script src="practice.js?v=7"></script>
+<script src="quiz.js?v=7"></script>
+<script src="notation.js?v=7"></script>
+<script src="progress.js?v=7"></script>
+<script src="sqllab.js?v=7"></script>
+<script src="monitor.js?v=7"></script>
+<script src="install.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

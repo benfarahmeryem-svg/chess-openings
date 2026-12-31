@@ -32,10 +32,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ── VIEW SWITCHING ──
-     The view is kept in the address (#practice), so the phone's back button works. */
+     The view is kept in the address (#practice, or #strategy/center for one lesson),
+     so the phone's back button works. */
   const links = [...document.querySelectorAll('[data-view]')];
 
-  function showView(viewId) {
+  function showView(path) {
+    const [viewId, detail] = path.split('/');
     links.forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
     moreTab.classList.toggle('active', !document.querySelector(`.tab[data-view="${viewId}"]`));
 
@@ -49,11 +51,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (viewId === 'progress') renderProgress();
     if (viewId === 'monitor')  renderMonitor();
     if (viewId === 'notation') initNotation();
+    if (viewId === 'strategy') renderStrategy(detail);
   }
 
   function viewFromAddress() {
-    const id = location.hash.slice(1);
-    return links.some(b => b.dataset.view === id) ? id : 'explorer';
+    const path = location.hash.slice(1);
+    return links.some(b => b.dataset.view === path.split('/')[0]) ? path : 'explorer';
   }
 
   links.forEach(btn => btn.addEventListener('click', () => {

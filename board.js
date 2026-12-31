@@ -76,6 +76,7 @@ class ChessBoard {
     this.lastMove = null;
     this.highlights = [];
     this.hints = [];
+    this.arrows = [];
     this.flipped = false;
     this.canMove = null;   // optional (piece) => boolean, limits what can be picked up
     this.onMove = null;
@@ -88,6 +89,16 @@ class ChessBoard {
     this.lastMove = null;
     this.highlights = [];
     this.hints = [];
+    this.arrows = [];
+    this._render();
+  }
+
+  /** Set up a position from the first field of a FEN string. */
+  setPosition(fen) {
+    this.reset();
+    this.board = fen.split(' ')[0].split('/').map(row => [...row].flatMap(ch =>
+      ch >= '1' && ch <= '8' ? Array(+ch).fill(null)
+        : [(ch === ch.toUpperCase() ? 'w' : 'b') + ch.toUpperCase()]));
     this._render();
   }
 
@@ -107,6 +118,25 @@ class ChessBoard {
   setHint(squares) {
     this.hints = squares;
     this._render();
+  }
+
+  /** Draw arrows, given as [fromRow, fromCol, toRow, toCol]. */
+  setArrows(arrows) {
+    this.arrows = arrows;
+    this._render();
+  }
+
+  /** Arrows as one SVG over the board, where a square is 1 × 1. */
+  _drawArrows() {
+    const at = i => (this.flipped ? 7 - i : i) + .5;
+    const shapes = this.arrows.map(([fr, fc, tr, tc]) => {
+      const x = at(fc), y = at(fr), dx = at(tc) - x, dy = at(tr) - y;
+      const len = Math.hypot(dx, dy), angle = Math.atan2(dy, dx) * 180 / Math.PI;
+      return `<path transform="translate(${x} ${y}) rotate(${angle})"
+        d="M.25-.07H${len - .4}V-.21L${len - .08} 0L${len - .4} .21V.07H.25z"/>`;
+    });
+    this.el.insertAdjacentHTML('beforeend',
+      `<svg class="arrows" viewBox="0 0 8 8" aria-hidden="true">${shapes.join('')}</svg>`);
   }
 
   _render() {
@@ -142,6 +172,7 @@ class ChessBoard {
         this.el.appendChild(sq);
       }
     }
+    if (this.arrows.length) this._drawArrows();
   }
 
   _click(r, c) {

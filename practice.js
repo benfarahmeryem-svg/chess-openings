@@ -1,18 +1,26 @@
 /* ═══════════════════════════════════════
    practice.js — Practice Mode
 
-   Learn:  the next move is shown on the board.
+   Learn:  the next move is shown on the board, with the reason for it.
    Recall: you play from memory; hints are optional.
    Only Recall counts towards progress, once per move.
 ═══════════════════════════════════════ */
 
 const REPLY_DELAY = 450;
 
+/** Open Practice with this opening selected. */
+function practiceOpening(id) {
+  location.hash = 'practice';
+  const sel = document.getElementById('prac-sel');
+  sel.value = id;
+  sel.dispatchEvent(new Event('change'));
+}
+
 function initPractice() {
   const board = new ChessBoard(makeBoard('prac-board-wrap', false));
 
   const $ = id => document.getElementById(id);
-  const sel = $('prac-sel'), hintBtn = $('prac-hint-btn'), drillBtn = $('prac-drill');
+  const sel = $('prac-sel'), hintBtn = $('prac-hint-btn'), drillBtn = $('prac-drill'), planBtn = $('prac-plan');
 
   let current = null;
   let mode = 'learn';
@@ -29,6 +37,9 @@ function initPractice() {
   const mySide     = () => current.color.toLowerCase();
   const isMine     = i => sideToMove(i) === mySide();
   const label      = i => `${Math.floor(i / 2) + 1}${i % 2 === 0 ? '.' : '…'} ${current.fm[i]}`;
+
+  const why        = i => `<span class="why">${current.why[i]}</span>`;
+  const theirIdea  = i => (i < 0 ? '' : `<span class="why dim-text">${sideToMove(i) === 'white' ? 'White' : 'Black'}’s ${label(i)}: ${current.why[i]}</span>`);
 
   function setStatus(msg, type) {
     const bar = $('prac-st');
@@ -70,6 +81,7 @@ function initPractice() {
     missed = new Set();
     board.setFlipped(mySide() === 'black');
     drillBtn.classList.add('hidden');
+    planBtn.classList.add('hidden');
     setPosition(0);
     nextTurn();
   }
@@ -97,7 +109,7 @@ function initPractice() {
     hintBtn.disabled = false;
     if (mode === 'learn' && !drill) {
       showHint(2);
-      setStatus(`Play <strong>${label(moveIndex)}</strong>`);
+      setStatus(`Play <strong>${label(moveIndex)}</strong>${why(moveIndex)}${theirIdea(moveIndex - 1)}`);
       if (hintQueued) giveHint();
       return;
     }
@@ -132,7 +144,7 @@ function initPractice() {
     showHint(mode === 'learn' && !drill ? 2 : Math.min(hintLevel + 1, 2));
     setStatus(hintLevel === 1
       ? 'Hint: move the marked piece. Press Hint again to see where it goes.'
-      : `Hint: <strong>${label(moveIndex)}</strong> is the ${describeMove()}.`, 'hinting');
+      : `Hint: <strong>${label(moveIndex)}</strong> is the ${describeMove()}.${why(moveIndex)}`, 'hinting');
     board.el.querySelectorAll('.hint').forEach(sq => sq.classList.add('pulse'));
   }
 
@@ -145,6 +157,7 @@ function initPractice() {
 
   function finish() {
     hintBtn.disabled = true;
+    planBtn.classList.remove('hidden');
     const total = current.fm.filter((_, i) => isMine(i)).length;
 
     if (mode === 'learn') {
@@ -245,6 +258,9 @@ function initPractice() {
   sel.addEventListener('change', () => {
     current = OPENINGS.find(o => o.id === sel.value);
     start();
+  });
+  planBtn.addEventListener('click', () => {
+    location.hash = 'strategy/' + LESSONS.find(l => l.opening === current.id).id;
   });
   $('prac-rst').addEventListener('click', start);
 

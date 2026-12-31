@@ -4,7 +4,7 @@
 >
 > Built by **Meryem Benfarah** — DBA student, combining a passion for databases with a love for chess.
 
-![Version](https://img.shields.io/badge/version-4.0-22c55e?style=flat-square)
+![Version](https://img.shields.io/badge/version-4.1-22c55e?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)
 ![HTML](https://img.shields.io/badge/HTML-only-22c55e?style=flat-square&logo=html5)
 ![No Dependencies](https://img.shields.io/badge/dependencies-zero-22c55e?style=flat-square)
@@ -43,17 +43,24 @@ Browse 8 major chess openings with:
 
 ### ♟ Practice Mode
 - Play each opening from its own side: the board flips for Black openings and the app plays the other side
-- **Learn** marks each move on the board; **Recall** asks you to play the line from memory
+- **Learn** marks each move on the board and explains the reason for it; **Recall** asks you to play the line from memory
 - Hints: Learn spells out the marked move; Recall shows the piece first, then where it goes
 - Realistic wooden Staunton pieces
 - At the end of a Recall run, review just the moves you missed until you find them unaided
 - Only Recall counts towards progress, once per move; a hint or a wrong try counts as a miss
 - Move history panel in standard algebraic notation, with missed moves marked
 
+### 🧭 Strategy Lessons
+- 10 lessons on the basics: center, development, king safety, bishops, outposts, rooks, weak pawns, pawn breaks, trades and planning
+- 8 lessons on what to do after each opening, linked from Explorer and from the end of a Practice run
+- Each lesson explains a position with marked squares and arrows, then asks you to find the move on the board
+- Feedback explains why a move works, and why a tempting one doesn't
+- The lessons are plain data in `lessons.js`, so new ones need no code
+
 ### 🃏 Flashcard Quiz
 - Random positions drawn from any point in any opening's move sequence
 - 4-choice multiple choice to guess the next correct move
-- Streak counter, score tracker, and instant board feedback
+- Streak counter, score tracker, and instant board feedback with the reason for the move
 
 ### 📐 Notation Guide
 A complete lesson in algebraic chess notation — built because I noticed many beginners (including myself at first) struggle to read moves like `Nf3`, `O-O`, or `Bb5+`. Includes:
@@ -152,7 +159,7 @@ Settings used: **Settings → Pages → Deploy from branch → main → / (root)
 
 ## ➕ Adding New Openings
 
-In `index.html`, find the `OPENINGS` array at the top of the `<script>` block and add a new entry:
+In `data.js`, find the `OPENINGS` array and add a new entry:
 
 ```javascript
 {
@@ -161,6 +168,7 @@ In `index.html`, find the `OPENINGS` array at the top of the `<script>` block an
   eco: "E20–E59",
   color: "Black",
   fm: ["d4","Nf6","c4","e6","Nc3","Bb4","e3","O-O","Bd3","d5"],
+  why: ["Reason for d4", "Reason for Nf6" /* …one for each move in fm */],
   yt: "YOUTUBE_VIDEO_ID",
   ytTitle: "Nimzo-Indian Defense | Chess Openings",
   desc: "Black pins the Nc3 knight with Bb4, controlling the center indirectly.",
@@ -172,6 +180,8 @@ In `index.html`, find the `OPENINGS` array at the top of the `<script>` block an
   alts: ["Classical (4.e3)", "Sämisch (4.a3)", "Rubinstein (4.e3 c5)"]
 }
 ```
+
+Then add a lesson with `opening: "nimzo-indian"` to `lessons.js`, because Explorer and Practice link to the plan for each opening.
 
 The opening appears automatically in Explorer, Practice, Quiz, Progress, SQL Lab, and DB Monitor.
 

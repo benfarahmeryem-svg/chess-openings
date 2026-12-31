@@ -76,6 +76,7 @@ function initQuiz() {
     fb.textContent = isCorrect
       ? `✓ Correct!${streak > 1 ? ` ${streak} in a row` : ''}`
       : `✗ The correct move was ${correct}.`;
+    fb.insertAdjacentHTML('beforeend', `<span class="why">${currentQ.op.why[currentQ.mi]}</span>`);
 
     board.applyNotation(correct, currentQ.mi % 2 === 0 ? 'white' : 'black');
     const next = document.getElementById('q-next');

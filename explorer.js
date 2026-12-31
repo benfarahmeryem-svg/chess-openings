@@ -64,17 +64,15 @@ function initExplorer() {
       <div class="d-section"><h4>Key Ideas</h4><ul>${ideas}</ul></div>
       ${alts}
 
-      <button class="btn btn-primary" style="margin-top:16px" data-id="${op.id}">
-        Practice This Opening
-      </button>
+      <div class="d-actions">
+        <button class="btn btn-primary" data-id="${op.id}">Practice This Opening</button>
+        <a class="btn btn-outline" href="#strategy/${LESSONS.find(l => l.opening === op.id).id}">Learn the Plan</a>
+      </div>
     `;
 
     // Practice button
     detail.querySelector('[data-id]').addEventListener('click', () => {
-      document.querySelector('[data-view="practice"]').click();
-      const sel = document.getElementById('prac-sel');
-      sel.value = op.id;
-      sel.dispatchEvent(new Event('change'));
+      practiceOpening(op.id);
     });
 
     // Lichess fetch

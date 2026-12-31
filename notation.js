@@ -28,7 +28,7 @@ function initNotation() {
     { mv: 'e5',   col: 'black', label: '1… e5',   txt: 'Black mirrors with e5. The "…" (ellipsis) always means it\'s Black\'s move.' },
     { mv: 'Nf3',  col: 'white', label: '2. Nf3',  txt: '<strong>N</strong>f3 = Knight to f3. We use N because K is reserved for King.' },
     { mv: 'Nc6',  col: 'black', label: '2… Nc6',  txt: 'Knight to c6. Both players are developing their knights — a key opening principle.' },
-    { mv: 'Bb5',  col: 'white', label: '3. Bb5',  txt: '<strong>B</strong>b5 = Bishop to b5. This is the Ruy López — the bishop pins Black\'s knight.' },
+    { mv: 'Bb5',  col: 'white', label: '3. Bb5',  txt: '<strong>B</strong>b5 = Bishop to b5. This is the Ruy López — the bishop attacks the knight that protects e5.' },
     { mv: 'a6',   col: 'black', label: '3… a6',   txt: 'a6 = pawn to a6. Just the destination — lowercase means pawn. Black challenges the bishop.' },
     { mv: 'Ba4',  col: 'white', label: '4. Ba4',  txt: 'Bishop retreats to a4. No "x" = no capture happened. Just a repositioning move.' },
     { mv: 'Nf6',  col: 'black', label: '4… Nf6',  txt: 'Black\'s second knight enters the game, attacking White\'s e4 pawn.' },

@@ -20,7 +20,7 @@ function renderProgress() {
     <div class="st-card"><div class="st-v">${totalAttempts}</div><div class="st-l">Moves Played</div></div>
     <div class="st-card"><div class="st-v">${accuracy}%</div><div class="st-l">Accuracy</div></div>
     <div class="st-card"><div class="st-v">${mastered}</div><div class="st-l">Mastered</div></div>
-    <div class="st-card"><div class="st-v">${OPENINGS.length}</div><div class="st-l">Openings</div></div>
+    <div class="st-card"><div class="st-v">${loadLessonsDone().length}/${LESSONS.length}</div><div class="st-l">Strategy Lessons</div></div>
   `;
 
   const grid = document.getElementById('prog-grid');
@@ -43,8 +43,9 @@ function renderProgress() {
 
 function initProgress() {
   document.getElementById('rst-prog').addEventListener('click', () => {
-    if (confirm('Reset all progress?')) {
+    if (confirm('Reset all progress, including finished lessons?')) {
       localStorage.removeItem(PROGRESS_KEY);
+      localStorage.removeItem(LESSONS_KEY);
       renderProgress();
     }
   });
